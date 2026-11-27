@@ -86,6 +86,9 @@ def apel_lmstudio(messages: list[dict], model_id: str, seed: int, schema: dict) 
     if (isinstance(rationament, str) and rationament.strip()) or "<think>" in continut:   # [MOD-5]
         raise EroareInfrastructura("rationament detectat in raspunsul modelului")
     usage = raspuns.get("usage") or {}
+    detalii = usage.get("completion_tokens_details") or {}
+    if (detalii.get("reasoning_tokens") or 0) > 0:                                              # [MOD-5]
+        raise EroareInfrastructura(f"rationament raportat de server ({detalii['reasoning_tokens']} tokeni)")
     return {"continut": continut,
             "tokeni_prompt": usage.get("prompt_tokens"),
             "tokeni_completare": usage.get("completion_tokens")}

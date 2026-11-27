@@ -59,7 +59,7 @@ Singurele modificări sunt tehnice și se aplică identic tuturor condițiilor:
 2. eșantionarea recomandată de Qwen pentru modul fără raționament, trimisă explicit la fiecare apel, ca să nu depindă de setările din interfața LM Studio: `temperature 0.7`, `top_p 0.8`, `top_k 20`, `min_p 0`, `repeat_penalty 1.0`;
 3. un `seed` transmis la fiecare apel (secțiunea 6.2);
 4. se înregistrează timpul fiecărui apel și tokenii raportați de LM Studio;
-5. dacă apare raționament (`reasoning_content` nevid sau `<think>` în conținut), rularea este **INVALIDĂ**;
+5. dacă apare raționament (`reasoning_content` nevid, `<think>` în conținut sau `reasoning_tokens` > 0 raportat de server), rularea este **INVALIDĂ**;
 6. o eroare de rețea, o eroare HTTP sau un apel de peste 240 s fac rularea **INVALIDĂ**;
 7. un răspuns cu conținut gol nu mai oprește programul (cum se întâmpla în v0.1), ci este tratat ca eroare de format a modelului: agentul primește mesajul de eroare de format și continuă, în limita pașilor.
 
@@ -151,7 +151,7 @@ Orice altceva este **EȘEC**, inclusiv depășirea limitei de pași.
 
 - **LM Studio 0.4.29 (Build 2)**, neactualizat pe durata experimentului; API la `http://127.0.0.1:1234/v1`; încărcare JIT, un singur model în memorie odată.
 - **Runtime GGUF: CPU llama.cpp (Windows) v2.83.0**, cu actualizarea automată oprită. Setări de încărcare identice pentru ambele modele: **8 fire CPU**, **GPU Offload 0**, context **8192**, celelalte setări la valorile implicite ale LM Studio. Ambele modele sunt cuantizate **Q4_K_M**.
-- **Raționamentul.** Pentru `qwen3.5-9b`, LM Studio nu păstrează în mod sigur setarea „Enable Thinking” oprită la încărcarea automată (problemă cunoscută a acestei versiuni). Garanția că modelul nu raționează vine din două mecanisme din cod: ieșirea JSON constrânsă prin schemă și verificarea automată a fiecărui apel (secțiunea 3, punctul 5). O rulare cu raționament este INVALIDĂ. La testul de pregătire, răspunsurile modelului 9B au avut lungimi comparabile cu cele ale modelului 4B (circa 26 de tokeni pe apel), fără niciun raționament detectat.
+- **Raționamentul** este oprit din setările modelului („Enable Thinking”). După modificarea setărilor, LM Studio se repornește, altfel încărcarea automată poate folosi configurația veche. Garanția că modelul nu raționează nu depinde însă de această setare, ci de două mecanisme din cod: ieșirea JSON constrânsă prin schemă și verificarea automată a fiecărui apel (secțiunea 3, punctul 5). O rulare cu raționament este INVALIDĂ. La testul de pregătire, răspunsurile modelului 9B au avut lungimi comparabile cu cele ale modelului 4B (circa 26 de tokeni pe apel), fără niciun raționament detectat.
 - La începutul fiecărei sesiuni se înregistrează versiunea LM Studio, runtime-ul GGUF și versiunea lui, numărul de fire CPU, răspunsul `/api/v0/models` (fișier, cuantizare, context) și sistemul de operare.
 
 ### 6.2 Ordine, seed-uri, blocuri
