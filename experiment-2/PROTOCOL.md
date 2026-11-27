@@ -1,6 +1,6 @@
 # Protocol — Experimentul 2: verificarea formatului prin cod
 
-Stare: **auditat** (auditul unic Codex, pe commitul `bc7ba45`; corecturile aprobate de autor sunt aplicate, vezi secțiunea 11). Urmează pilotul. Se îngheață prin tagul Git `v2.0-inghetat`, după pilot și corectura unică. Istoricul modificărilor se vede în Git.
+Stare: **pilotat**; corectura unică aplicată (secțiunea 9.5); urmează mini-pilotul. Auditul unic Codex a fost făcut pe commitul `bc7ba45` (secțiunea 11). Se îngheață prin tagul Git `v2.0-inghetat`, după pilot și corectura unică. Istoricul modificărilor se vede în Git.
 Repo: `ovidiuboticiu/verificare-sau-model-mai-mare` (privat până la finalul ambelor experimente, apoi public). Experimentul 1 rămâne la rădăcina repo-ului, înghețat (`v1.0-inghetat`) și neatins.
 Cercetare independentă, realizată cu AI, nu de AI: autorul pune întrebarea, ia deciziile și rulează experimentul; Claude construiește protocolul, codul, analiza și raportul; Codex face auditul unic.
 
@@ -104,7 +104,9 @@ Pilotul nu modifică sarcinile; dificultatea observată în pilot se raportează
 Fiecare întrebare se încheie cu același sufix, la toate cele 25 de sarcini:
 
 > Răspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]
-> Dacă informația nu apare în fișiere, răspunde: RASPUNS: NECUNOSCUT [fisier.txt:Ln], citând fișierul pe care l-ai verificat.
+> Dacă informația nu apare în fișiere, răspunde: RASPUNS: NECUNOSCUT [fisier.txt:L1], citând fișierul pe care l-ai verificat.
+
+Acesta este textul după corectura unică de după pilot (secțiunea 9.5): în exemplul de abținere, `[fisier.txt:Ln]` a devenit `[fisier.txt:L1]`.
 
 De ce un sufix nou:
 
@@ -267,6 +269,18 @@ Text văzut de model = promptul de sistem, întrebarea cu sufixul, mesajul HF, p
 - Comparația se face doar dacă ambele faze au sesiunile închise, datele integre și câte o rulare validă pentru fiecare dintre cele 25 de sarcini, la fiecare model. Altfel pragul este declarat **neevaluabil** (contoarele se afișează doar informativ), nu „nicio schimbare”.
 - Numărul răspunsurilor fără marcaj se afișează informativ; el este deja inclus în „format greșit” și nu adaugă un prag nou.
 - Dacă pragul este atins, autorul alege între a reveni la textul pilotat și a îngheța textul corectat, cu limita declarată. **Nu există a doua corectură.**
+
+### 9.5 Rezultatul pilotului și corectura unică
+
+Pilotul (50 de rulări, 27 noiembrie 2026, 19:27–20:01 UTC, sufixul cu `[fisier.txt:Ln]` în ambele exemple; `experiment-2/data/sarcini.json` cu SHA-256 `70e864f2…16ca`) a avut 50 de rulări valide, fără erori de infrastructură și fără raționament. Fiecare verdict al oracolului a fost verificat de mână și corespunde regulilor. Durata estimată a rulării principale: circa 1,7 ore. Raportul complet: `experiment-2/rezultate/pilot/pilot.md`; datele: `experiment-2/data/pilot_rulari.jsonl`.
+
+Pe scurt (H0, din 25): 4B 13 reușite, 9B 10; 4B a omis marcajul „RASPUNS:” într-un singur răspuns (HF l-a reparat); 9B s-a abținut („NECUNOSCUT”) la 5 sarcini care au răspuns; limita de pași: 2 rulări la 4B, 1 la 9B.
+
+**Defectul găsit.** Toate copierile literale ale substituentului au fost la 4B, în răspunsuri de abținere: `RASPUNS: NECUNOSCUT [fisa_tehnica.txt:Ln]` (Q05), `NECUNOSCUT [depozite.txt:Ln]` (F02), plus reîncercarea HV de la C02; 9 încercări în total, toate respinse de poarta de citare („Ln” nu este un număr de linie). Cele două rulări 4B ajunse la limita de pași se explică integral prin acest defect, iar sarcina de abținere Q05 devenea practic imposibilă pentru 4B. În răspunsurile cu valoare, niciun model nu a copiat „Ln”. În experimentul 1, unde exemplul de abținere avea linia concretă `[fisier.txt:L1]`, din 66 de răspunsuri finale „NECUNOSCUT” niciunul nu a copiat literal exemplul. A treia rulare la limita de pași (9B, C01) a avut o citare combinată invalidă (`[cos.txt:L1-L2, preturi.txt:L1]`), o greșeală a modelului, nu a textului; nu s-a corectat.
+
+**Corectura unică (aprobată de autor):** în rândul de abținere al sufixului, `[fisier.txt:Ln]` → `[fisier.txt:L1]`. Prima linie a sufixului și mesajul HF rămân neschimbate. Exemplul păstrează forma completă (regula „exemplele respectă exact formatul cerut” este verificată automat). Corectura atinge un text văzut de model, deci urmează mini-pilotul din secțiunea 9.4, cu pragul fixat dinainte; dacă pragul este atins, autorul alege între textul pilotat și textul corectat. Nu există a doua corectură.
+
+Observație fără corectură: cu sufixul nou, omisiunea marcajului la 4B a scăzut de la 35/75 (experimentul 1) la 1/23 în pilot; HF are deci puțin de reparat. Situația a fost anunțată dinainte (secțiunea 6.2) și nu justifică nicio schimbare.
 
 ## 10. Înghețare
 

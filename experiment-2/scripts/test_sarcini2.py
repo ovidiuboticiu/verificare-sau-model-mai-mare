@@ -23,7 +23,7 @@ import verifica2  # noqa: E402
 S1 = json.loads(C.SARCINI1_JSON.read_text(encoding="utf-8"))["sarcini"]
 D2 = json.loads((C.EXP2 / "data" / "sarcini.json").read_text(encoding="utf-8"))
 S2 = D2["sarcini"]
-EXEMPLU = re.compile(r"RASPUNS: (?:<valoare>|NECUNOSCUT) \[fisier\.txt:Ln\]")
+EXEMPLU = re.compile(r"RASPUNS: (?:<valoare>|NECUNOSCUT) \[fisier\.txt:L(?:n|\d+)\]")
 
 
 def completeaza(exemplu: str) -> str:
@@ -60,6 +60,17 @@ class TestSarcini(unittest.TestCase):
                 self.assertTrue(oracol2.format_ok(completeaza(e)), e)
         # Cerinta de format vine prima in sufix.
         self.assertTrue(sarcini2.SUFIX_EXP2.lstrip("\n").startswith("Răspunde în forma: RASPUNS:"))
+
+    def test_corectura_dupa_pilot_exemplul_de_abtinere(self):
+        """PROTOCOL 9.3: exemplul de abtinere are un numar de linie concret (in pilot, 4B a copiat literal „Ln”)."""
+        rand = [l for l in sarcini2.SUFIX_EXP2.split("\n") if "NECUNOSCUT" in l]
+        self.assertEqual(len(rand), 1)
+        self.assertIn("RASPUNS: NECUNOSCUT [fisier.txt:L1]", rand[0])
+        self.assertNotIn(":Ln]", rand[0])
+        self.assertTrue(oracol2.format_ok("RASPUNS: NECUNOSCUT [fisier.txt:L1]"))
+        # Restul textelor vazute de model raman cele pilotate.
+        self.assertIn("Răspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]", sarcini2.SUFIX_EXP2)
+        self.assertIn("RASPUNS: <valoare> [fisier.txt:Ln]", agent_f.MESAJ_FORMAT)
 
     def test_fisierele_exp1_sunt_cele_inghetate(self):
         self.assertEqual(verifica2.verifica_exp1(), [])

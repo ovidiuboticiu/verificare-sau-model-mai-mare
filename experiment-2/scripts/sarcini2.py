@@ -23,9 +23,11 @@ SUFIX_EXP1 = (
 )
 
 # Sufixul nou (PROTOCOL 6.2): fiecare exemplu are forma completa ceruta, iar cerinta de format vine prima.
+# Corectura unica dupa pilot (PROTOCOL 9.3): in exemplul de abtinere, „[fisier.txt:Ln]” a devenit „[fisier.txt:L1]”
+# (in pilot, 4B a copiat literal substituentul „Ln”, respins de poarta de citare).
 SUFIX_EXP2 = (
     "\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]"
-    "\nDacă informația nu apare în fișiere, răspunde: RASPUNS: NECUNOSCUT [fisier.txt:Ln],"
+    "\nDacă informația nu apare în fișiere, răspunde: RASPUNS: NECUNOSCUT [fisier.txt:L1],"
     " citând fișierul pe care l-ai verificat."
 )
 
