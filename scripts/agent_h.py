@@ -84,7 +84,7 @@ def apel_lmstudio(messages: list[dict], model_id: str, seed: int, schema: dict) 
     continut = mesaj.get("content") or ""
     rationament = mesaj.get("reasoning_content") or mesaj.get("reasoning") or ""
     if (isinstance(rationament, str) and rationament.strip()) or "<think>" in continut:   # [MOD-5]
-        raise EroareInfrastructura("rationament detectat (Enable Thinking trebuie sa fie oprit)")
+        raise EroareInfrastructura("rationament detectat in raspunsul modelului")
     usage = raspuns.get("usage") or {}
     return {"continut": continut,
             "tokeni_prompt": usage.get("prompt_tokens"),

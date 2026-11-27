@@ -149,10 +149,9 @@ Orice altceva este **EȘEC**, inclusiv depășirea limitei de pași.
 
 ### 6.1 Mediu fix
 
-- LM Studio 0.4.25, neactualizat pe durata experimentului; API la `http://127.0.0.1:1234/v1`.
-- Runtime GGUF: **CPU llama.cpp (Windows) v2.41.0**, cu actualizarea automată oprită, **CPU Threads = 4** pentru ambele modele. Runtime-ul se schimbă doar dacă pilotul arată că `qwen3.5-9b` nu funcționează corect cu el. Schimbarea se face o singură dată, în cadrul corecturii unice, înainte de înghețare.
-- Un singur model încărcat odată, cu context 8192 și aceleași setări de încărcare pentru ambele modele.
-- **Raționamentul („Enable Thinking”) este oprit la ambele modele**. Se verifică manual la începutul fiecărei sesiuni și automat la fiecare apel.
+- **LM Studio 0.4.29 (Build 2)**, neactualizat pe durata experimentului; API la `http://127.0.0.1:1234/v1`; încărcare JIT, un singur model în memorie odată.
+- **Runtime GGUF: CPU llama.cpp (Windows) v2.83.0**, cu actualizarea automată oprită. Setări de încărcare identice pentru ambele modele: **8 fire CPU**, **GPU Offload 0**, context **8192**, celelalte setări la valorile implicite ale LM Studio. Ambele modele sunt cuantizate **Q4_K_M**.
+- **Raționamentul.** Pentru `qwen3.5-9b`, LM Studio nu păstrează în mod sigur setarea „Enable Thinking” oprită la încărcarea automată (problemă cunoscută a acestei versiuni). Garanția că modelul nu raționează vine din două mecanisme din cod: ieșirea JSON constrânsă prin schemă și verificarea automată a fiecărui apel (secțiunea 3, punctul 5). O rulare cu raționament este INVALIDĂ. La testul de pregătire, răspunsurile modelului 9B au avut lungimi comparabile cu cele ale modelului 4B (circa 26 de tokeni pe apel), fără niciun raționament detectat.
 - La începutul fiecărei sesiuni se înregistrează versiunea LM Studio, runtime-ul GGUF și versiunea lui, numărul de fire CPU, răspunsul `/api/v0/models` (fișier, cuantizare, context) și sistemul de operare.
 
 ### 6.2 Ordine, seed-uri, blocuri
@@ -232,7 +231,7 @@ Regulile sunt simetrice: același prag și aceeași procedură în ambele direc�
 - **Volum:** 25 de sarcini × 1 repetiție × 2 modele = 50 de rulări. Seed-urile sunt diferite de cele principale, iar datele pilotului nu intră în analiză.
 - **Ce se verifică:**
   - oracolul nu greșește (fiecare verdict se compară de mână cu răspunsul);
-  - raționamentul este oprit;
+  - nicio rulare nu devine invalidă din cauza raționamentului;
   - durata estimată a rulării principale (doar informativ, ca să știi cât timp de calcul îți trebuie);
   - dificultatea sarcinilor: dacă 4B-H0 rezolvă ≥ 23/25 sau ≤ 4/25 sarcini, dificultatea se ajustează.
 - **Corectura unică după pilot** poate atinge doar: erori de oracol, formulări ambigue, probleme de infrastructură și dificultatea (după pragul de mai sus). Urmează tagul.

@@ -63,10 +63,10 @@ def ruleaza_sesiune(faza: str, max_rulari: int | None,
         print("Atentie (pilot): experimentul nu este inca inghetat:\n  " + "\n  ".join(probleme_hash))
 
     # 2. Mediul.
-    versiune_lms = intrare("Versiunea LM Studio afisata in aplicatie (Enter = 0.4.25): ").strip() or "0.4.25"
-    runtime = intrare("Runtime GGUF din Settings > Runtime (Enter = CPU llama.cpp (Windows) v2.41.0): ").strip() \
-        or "CPU llama.cpp (Windows) v2.41.0"
-    fire = intrare("CPU Threads setat pentru modele (Enter = 4): ").strip() or "4"
+    versiune_lms = intrare("Versiunea LM Studio afisata in aplicatie (Enter = 0.4.29): ").strip() or "0.4.29"
+    runtime = intrare("Runtime GGUF din Settings > Runtime (Enter = CPU llama.cpp (Windows) v2.83.0): ").strip() \
+        or "CPU llama.cpp (Windows) v2.83.0"
+    fire = intrare("CPU Threads setat pentru modele (Enter = 8): ").strip() or "8"
     mediu = {"lm_studio": versiune_lms, "runtime_gguf": runtime, "cpu_threads": fire, "python": platform.python_version(), "sistem": platform.platform(),
              "v1_models": get_json("/v1/models"), "api_v0_models": get_json("/api/v0/models")}
 
@@ -103,11 +103,7 @@ def ruleaza_sesiune(faza: str, max_rulari: int | None,
                     if disp is not None and bloc["model_id"] not in disp:
                         oprire = f"modelul {bloc['model_id']} nu apare in LM Studio"
                         raise StopIteration
-                    rasp = intrare(f"\nBlocul {bloc['bloc']}: model {bloc['model_id']}. In LM Studio, 'Enable Thinking' "
-                                   f"este OPRIT pentru acest model si contextul este 8192? (da/nu): ").strip().lower()
-                    if rasp not in ("da", "d"):
-                        oprire = "confirmarea setarilor modelului lipseste"
-                        raise StopIteration
+                    print(f"\nBlocul {bloc['bloc']}: model {bloc['model_id']} (incarcare + incalzire)...")
                     try:
                         apel([{"role": "user", "content": "Raspunde cu JSON: action=finish, file=\"\", answer=\"OK\"."}],
                              bloc["model_id"], 1, agent_h.v01.SCHEMA)
