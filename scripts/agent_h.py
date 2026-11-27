@@ -18,7 +18,7 @@ import agent_v0_1_original as v01
 
 API = "http://127.0.0.1:1234/v1"
 TIMEOUT_APEL_S = 240                      # [MOD-6]
-ESANTIONARE = {"temperature": 0.7, "top_p": 0.8, "top_k": 20}   # [MOD-2]
+ESANTIONARE = {"temperature": 0.7, "top_p": 0.8, "top_k": 20, "min_p": 0.0, "repeat_penalty": 1.0}   # [MOD-2]
 MAX_TOKENS = 450                          # ca in v0.1
 PASI_REINCERCARE = 3                      # PROTOCOL 4.3
 DECALAJ_SEED_VERIFICATOR = 1000           # PROTOCOL 4.2
