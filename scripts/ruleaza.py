@@ -64,7 +64,10 @@ def ruleaza_sesiune(faza: str, max_rulari: int | None,
 
     # 2. Mediul.
     versiune_lms = intrare("Versiunea LM Studio afisata in aplicatie (Enter = 0.4.25): ").strip() or "0.4.25"
-    mediu = {"lm_studio": versiune_lms, "python": platform.python_version(), "sistem": platform.platform(),
+    runtime = intrare("Runtime GGUF din Settings > Runtime (Enter = CPU llama.cpp (Windows) v2.41.0): ").strip() \
+        or "CPU llama.cpp (Windows) v2.41.0"
+    fire = intrare("CPU Threads setat pentru modele (Enter = 4): ").strip() or "4"
+    mediu = {"lm_studio": versiune_lms, "runtime_gguf": runtime, "cpu_threads": fire, "python": platform.python_version(), "sistem": platform.platform(),
              "v1_models": get_json("/v1/models"), "api_v0_models": get_json("/api/v0/models")}
 
     plan = json.loads(verifica.cale_plan(faza).read_text(encoding="utf-8"))

@@ -156,9 +156,10 @@ Orice altceva este **EȘEC**, inclusiv depășirea limitei de pași.
 ### 6.1 Mediu fix
 
 - LM Studio 0.4.25, neactualizat pe durata experimentului; API la `http://127.0.0.1:1234/v1`.
+- Runtime GGUF: **CPU llama.cpp (Windows) v2.41.0**, cu actualizarea automată oprită, **CPU Threads = 4** și **Repeat Penalty** identic pentru ambele modele. Runtime-ul se schimbă doar dacă pilotul arată că `qwen3.5-9b` nu funcționează corect cu el. Schimbarea se face o singură dată, în cadrul corecturii unice, înainte de înghețare.
 - Un singur model încărcat odată, cu context 8192 și aceleași setări de încărcare pentru ambele modele.
 - **Raționamentul („Enable Thinking”) este oprit la ambele modele** (de confirmat, secțiunea 13). Se verifică manual la începutul fiecărei sesiuni și automat la fiecare apel.
-- La începutul fiecărei sesiuni se înregistrează versiunea LM Studio, răspunsul `/api/v0/models` (fișier, cuantizare, context) și sistemul de operare.
+- La începutul fiecărei sesiuni se înregistrează versiunea LM Studio, runtime-ul GGUF și versiunea lui, numărul de fire CPU, răspunsul `/api/v0/models` (fișier, cuantizare, context) și sistemul de operare.
 
 ### 6.2 Ordine, seed-uri, blocuri
 
