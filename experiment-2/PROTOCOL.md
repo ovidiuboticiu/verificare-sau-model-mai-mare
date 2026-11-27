@@ -1,6 +1,6 @@
 # Protocol — Experimentul 2: verificarea formatului prin cod
 
-Stare: **proiect**, înainte de auditul unic. Se îngheață prin tagul Git `v2.0-inghetat`, după pilot și corectura unică. Istoricul modificărilor se vede în Git.
+Stare: **auditat** (auditul unic Codex, pe commitul `bc7ba45`; corecturile aprobate de autor sunt aplicate, vezi secțiunea 11). Urmează pilotul. Se îngheață prin tagul Git `v2.0-inghetat`, după pilot și corectura unică. Istoricul modificărilor se vede în Git.
 Repo: `ovidiuboticiu/verificare-sau-model-mai-mare` (privat până la finalul ambelor experimente, apoi public). Experimentul 1 rămâne la rădăcina repo-ului, înghețat (`v1.0-inghetat`) și neatins.
 Cercetare independentă, realizată cu AI, nu de AI: autorul pune întrebarea, ia deciziile și rulează experimentul; Claude construiește protocolul, codul, analiza și raportul; Codex face auditul unic.
 
@@ -63,7 +63,7 @@ După primul `finish` acceptat de poarta de citare, ramura F face următorii pa�
 1. **Verifică formatul, prin cod.** Funcția `format_ok(raspuns)` (în `oracol2.py`) întoarce „corect” dacă și numai dacă:
    - răspunsul conține marcajul `RASPUNS:` (sau `RĂSPUNS:`; litere mari sau mici, ca în oracolul experimentului 1);
    - textul de după marcaj, până la prima „[” sau la sfârșitul rândului, nu este gol după normalizare (aceeași extragere ca oracolul);
-   - răspunsul conține cel puțin o citare de forma `[fisier.txt:Ln]` sau `[fisier.txt:Ln-Lm]`.
+   - răspunsul conține cel puțin o citare de forma `[fisier.txt:Ln]` sau `[fisier.txt:Ln-Lm]` (extensia poate fi `.txt` sau `.md`, ca în oracolul experimentului 1).
 
    Este exact condiția de format pe care o folosește oracolul (secțiunea 6.3): verificarea testează forma pe care o cere scorarea, nici mai mult, nici mai puțin. Nu folosește răspunsul corect, liniile-cheie sau alt model.
 2. **Decide.**
@@ -129,10 +129,10 @@ Prin construcție, reușita principală = `format_ok` și reușita pe conținut.
 
 Fiecare răspuns final primește două etichete independente:
 
-- **formatul**: corect / greșit (`format_ok`), sau „fără răspuns”;
+- **formatul**: corect / greșit (`format_ok`), sau „fără răspuns”; separat se numără, în cadrul formatului greșit, răspunsurile **fără marcajul** `RASPUNS:` (omisiunea prefixului din experimentul 1);
 - **conținutul**, în această ordine:
   1. *limita de pași* — nu există răspuns final acceptat;
-  2. *abținere* — valoarea (scorare pe conținut) este NECUNOSCUT la o sarcină care are răspuns (orice sarcină în afară de Q05);
+  2. *abținere* — primul cuvânt al valorii (scorare pe conținut, normalizată) este exact „necunoscut”, la o sarcină care are răspuns (orice sarcină în afară de Q05); „NECUNOSCUTĂ” sau alte forme sunt *valoare*;
   3. *corect* — reușită pe conținut;
   4. *valoare* — valoarea este greșită;
   5. *citare* — valoarea e corectă, dar nicio citare nu indică o linie-cheie.
@@ -152,7 +152,7 @@ Același mediu ca în experimentul 1 (PROTOCOL.md al experimentului 1, secțiune
 
 ### 7.3 Sesiuni, reluare, integritate
 
-Mecanismele din experimentul 1 (secțiunea 6.3), rescrise pentru căile experimentului 2: reluare automată; fiecare rulare terminată se adaugă în `experiment-2/data/rulari.jsonl` și nu se repetă; integritatea (câmpuri, concordanța cu planul inclusiv ordinea ramurilor, evaluările refăcute cu oracolul pentru H0, HF și HV, secvența încercărilor) se verifică la începutul și la sfârșitul fiecărei sesiuni; punctul de control (SHA-256 și dimensiunea fișierului de date) se scrie în `experiment-2/data/sesiuni.jsonl`; o ultimă linie incompletă se mută într-un fișier `.fragment`, iar o linie coruptă în mijloc oprește rularea.
+Mecanismele din experimentul 1 (secțiunea 6.3), rescrise pentru căile experimentului 2, cu trei precizări din audit: un jurnal încă inexistent este tratat ca jurnal gol (o sesiune oprită înainte de prima rulare consemnează 0 octeți); o ultimă linie incompletă se recuperează și **la sfârșitul** sesiunii, înainte de scrierea punctului de control; fiecare sesiune consemnează și SHA-256 al manifestului `experiment-2/scripts/SHA256SUMS`. Codurile de ieșire ale scriptului de rulare: 0 = sesiune normală, 1 = probleme de integritate, 2 = oprit înainte de pornire, 3 = oprit din cauza infrastructurii. În rest: reluare automată; fiecare rulare terminată se adaugă în `experiment-2/data/rulari.jsonl` și nu se repetă; integritatea (câmpuri, concordanța cu planul inclusiv ordinea ramurilor, evaluările refăcute cu oracolul pentru H0, HF și HV, secvența încercărilor) se verifică la începutul și la sfârșitul fiecărei sesiuni; punctul de control (SHA-256 și dimensiunea fișierului de date) se scrie în `experiment-2/data/sesiuni.jsonl`; o ultimă linie incompletă se mută într-un fișier `.fragment`, iar o linie coruptă în mijloc oprește rularea.
 
 ### 7.4 Rulări invalide
 
@@ -169,7 +169,7 @@ Ca în experimentul 1 (secțiunea 6.4): o rulare INVALIDĂ (infrastructură, ra�
 
 **D = p(4B-HF) − p(9B-H0)**: „adaug verificarea formatului prin cod” față de „trec la modelul mai mare”, ambele pornind de la 4B-H0.
 
-- IC 95% prin bootstrap pe sarcini (se reeșantionează cele 25 de sarcini cu înlocuire, cu toate repetițiile lor), 10.000 de iterații, seed 20261127, intervale percentilice. Toate măsurile din secțiunile 8.2–8.5 se calculează pe **aceleași** extrageri.
+- IC 95% prin bootstrap pe sarcini (se reeșantionează cele 25 de sarcini cu înlocuire, cu toate repetițiile lor), 10.000 de iterații, seed 20261127, intervale percentilice. Lista de reeșantionare conține **toate cele 25 de sarcini din plan**, inclusiv o sarcină care ar rămâne fără nicio rulare validă (cu zero observații); raportul distinge lipsa observațiilor de 0% reușite. Toate măsurile din secțiunile 8.2–8.5 se calculează pe **aceleași** extrageri.
 - Pragul de relevanță practică: **10 puncte procentuale**.
 
 Verdictul, în această ordine:
@@ -213,7 +213,7 @@ O extragere bootstrap în care D este nedefinit (celulă fără observații) fac
 - D_HV = p(4B-HV) − p(9B-H0), comparația principală a experimentului 1, refăcută cu sufixul nou;
 - verificarea formatului: câte declanșări, câte reîncercări cu răspuns nou acceptat, câte răspunsuri a reparat și câte a stricat, pe model;
 - verificatorul LLM: aceleași statistici ca în experimentul 1;
-- tipurile de eșec (secțiunea 6.4) pe celule; omisiunea prefixului în H0, pe model;
+- tipurile de eșec (secțiunea 6.4) pe celule, inclusiv numărul de răspunsuri fără marcaj; omisiunea prefixului în H0, pe model;
 - sarcinile neinformative (secțiunea 6.1) și rezultatele pe sarcină.
 
 ### 8.7 Lățimea IC și verdictele accesibile (estimare dinainte)
@@ -238,7 +238,7 @@ Consecințe acceptate dinainte:
 
 ### 8.8 Analiza se rulează o singură dată
 
-`experiment-2/scripts/analiza2.py` se scrie și se îngheață înainte de rulare și se execută o singură dată, după verificarea finală a integrității și a punctului de control. Rezultatul se scrie atomic; un rezumat lipsă se reface din `rezultate.json`, fără a repeta analiza.
+`experiment-2/scripts/analiza2.py` se scrie și se îngheață înainte de rulare și se execută o singură dată. Înainte de calcul verifică: fișierele folosite din experimentul 1 și inventarul sarcinilor; fișierele experimentului 2 față de manifestul lor; faptul că toate sesiunile principale au rulat cu același manifest ca cel de acum; jurnalul identic cu ultimul punct de control; integritatea datelor. Execuția se rezervă exclusiv înainte de bootstrap (fișierul `experiment-2/rezultate/.analiza.lock`), astfel încât un al doilea proces nu poate porni analiza. Rezultatul se scrie atomic; dacă după publicarea lui `rezultate.json` lipsește rezumatul sau tabelul răspunsurilor, ele se refac din `rezultate.json` și din jurnalul validat, fără a repeta calculul statistic. Calificarea „afectat de infrastructură” apare în rezumat lângă concluzia practică.
 
 După analiză, autorul citește manual răspunsurile (`experiment-2/rezultate/raspunsuri.md`, generat de analiză). Orice analiză decisă după vederea datelor este marcată **exploratorie**, se ține separat de rezultatele confirmatorii și nu înlocuiește verdictele de mai sus. Se publică orice rezultat, inclusiv nul.
 
@@ -264,21 +264,23 @@ Text văzut de model = promptul de sistem, întrebarea cu sufixul, mesajul HF, p
 
 - 25 de sarcini × 1 repetiție × 2 modele = 50 de rulări, cu seed-uri proprii, aceleași reguli; datele nu intră în analiză.
 - **Pragul de „schimbare mare”, fixat dinainte:** la oricare model, în H0, numărul de răspunsuri cu formatul greșit sau numărul oricărui tip de eșec pe conținut (valoare, citare, abținere, limita de pași) diferă de pilot cu **cel puțin 5 din 25**. Calculul este automat (`analiza2.py --minipilot`). Acest prag ar fi semnalat cazul din experimentul 1 (omisiunea prefixului la 4B: 2/25 în pilot față de aproximativ 12/25 pe repetiție după corectură).
+- Comparația se face doar dacă ambele faze au sesiunile închise, datele integre și câte o rulare validă pentru fiecare dintre cele 25 de sarcini, la fiecare model. Altfel pragul este declarat **neevaluabil** (contoarele se afișează doar informativ), nu „nicio schimbare”.
+- Numărul răspunsurilor fără marcaj se afișează informativ; el este deja inclus în „format greșit” și nu adaugă un prag nou.
 - Dacă pragul este atins, autorul alege între a reveni la textul pilotat și a îngheța textul corectat, cu limita declarată. **Nu există a doua corectură.**
 
 ## 10. Înghețare
 
 - După corectura unică (și mini-pilot, dacă a fost cazul) se creează `experiment-2/scripts/SHA256SUMS`, cu hash-urile protocolului, scripturilor, sarcinilor și planurilor experimentului 2, și se pune tagul Git `v2.0-inghetat`.
 - **Înainte de fiecare sesiune**, scriptul de rulare recalculează SHA-256:
-  - pentru fișierele experimentului 1 pe care le folosește (agentul, `agent_h.py`, oracolul, sarcinile), față de `scripts/SHA256SUMS` al experimentului 1: la orice diferență, refuză **orice** fază (pilot, mini-pilot, principal);
-  - pentru fișierele experimentului 2, față de `experiment-2/scripts/SHA256SUMS`: la orice diferență, refuză rularea principală (pilotul și mini-pilotul rulează înainte de înghețare, cu avertisment).
+  - pentru fișierele experimentului 1 pe care le folosește (agentul, `agent_h.py`, oracolul, sarcinile), față de `scripts/SHA256SUMS` al experimentului 1, plus **inventarul** folderelor de sarcini: niciun fișier în plus în `data/sarcini/`, iar lista de fișiere pe care o vede agentul în fiecare sarcină este exact cea înghețată. La orice diferență, refuză **orice** fază (pilot, mini-pilot, principal);
+  - pentru fișierele experimentului 2, față de `experiment-2/scripts/SHA256SUMS`: la orice diferență, refuză rularea principală (pilotul și mini-pilotul rulează înainte de înghețare, cu avertisment). Rularea principală și analiza refuză și dacă manifestul s-a schimbat față de cel consemnat la sesiunile principale anterioare. Folderul de lucru al autorului nu este un repo Git, deci scripturile nu pot citi tagul; tagul `v2.0-inghetat` de pe GitHub rămâne dovada publică a versiunii înghețate.
 - După tag nu se mai schimbă nimic. O problemă descoperită ulterior se raportează ca limită.
 
 ## 11. Proces
 
 Ordinea etapelor este fixă: protocol și cod → audit unic → pilot → corectură unică (→ mini-pilot) → înghețare → rulare → analiză → citirea manuală a răspunsurilor → raport PDF. Fără calendar: fiecare etapă se face când autorul are timp.
 
-1. Un singur audit extern (Codex), într-o singură rundă; se corectează doar ce ar strica rezultatul.
+1. Un singur audit extern (Codex), într-o singură rundă. Auditul a fost făcut pe commitul `bc7ba45`: 4 constatări blocante, 5 importante și 2 minore. La decizia autorului au fost corectate toate 11 (mini-pilotul neevaluabil la date incomplete; sarcinile din plan în bootstrap; inventarul fișierelor de sarcini; jurnalul gol, fragmentul recuperat înainte de punctul de control și codurile de ieșire; manifestul verificat la rulare și la analiză; rezervarea exclusivă a analizei și refacerea documentelor; contorul omisiunii marcajului și abținerea prin egalitate; textul „ce ar fi produs verdictul opus”, cu prioritatea echivalenței; calificarea de infrastructură în rezumat; timpul 0 al ramurii F fără reîncercare; citările `.md` în descriere). Singura ajustare față de propunerea auditorului: manifestul se verifică față de sesiunile consemnate, nu față de tagul Git (folderul de lucru nu este un repo Git). Niciuna dintre corecturi nu atinge un text văzut de model. Fiecare caz semnalat are un test automat.
 2. Înghețarea înseamnă tag Git + SHA-256, fără altă infrastructură.
 3. Documente: `README.md` la rădăcină (actualizat la final, cu legătura dintre cele două experimente) și câte un `PROTOCOL.md` pentru fiecare experiment. Discuția din chat nu intră în repo.
 4. Orice rezultat se publică, inclusiv nul. Dacă autorul oprește experimentul înainte de final, se raportează ce există, marcat **PARȚIAL**, cu aceleași reguli de analiză.

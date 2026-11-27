@@ -61,8 +61,9 @@ def ramura_f(raspuns_h0: str, msgs: list[dict], read_files: dict, folder: Path, 
         nou = agent_h._bucla(msgs, read_files, folder, PASI_REINCERCARE, cheama, jurnal, "F")
         if nou is not None:
             raspuns, nou_acceptat = nou, True
-    return {"raspuns": raspuns, "declansata": not ok, "raspuns_nou_acceptat": nou_acceptat,
-            "durata_s": round(time.perf_counter() - t0, 3)}
+    # Fara reincercare, ramura F nu face niciun apel: durata este 0 prin conventie (PROTOCOL 4; audit, M1).
+    durata = round(time.perf_counter() - t0, 3) if not ok else 0.0
+    return {"raspuns": raspuns, "declansata": not ok, "raspuns_nou_acceptat": nou_acceptat, "durata_s": durata}
 
 
 def ramura_v(raspuns_h0: str, intrebare: str, msgs: list[dict], read_files: dict, folder: Path, model_id: str,

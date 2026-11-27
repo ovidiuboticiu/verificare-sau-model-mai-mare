@@ -64,9 +64,16 @@ def incarca(faza: str) -> tuple[dict, list[dict], list[dict]]:
     return S, obs, inreg
 
 
-def agrega_pe_sarcina(obs: list[dict]) -> dict:
-    """{sarcina: {(model,h): [n, reusite, reusite_continut, timp_total]}}"""
-    ag: dict = {}
+def sarcini_plan(faza: str) -> list[str]:
+    """Toate sarcinile din planul fazei (audit, B2): lista de reesantionare nu depinde de rularile valide."""
+    plan = json.loads(verifica2.cale_plan(faza).read_text(encoding="utf-8"))
+    return sorted({r["sarcina"] for b in plan["blocuri"] for r in b["rulari"]})
+
+
+def agrega_pe_sarcina(obs: list[dict], ids: list[str] | None = None) -> dict:
+    """{sarcina: {(model,h): [n, reusite, reusite_continut, timp_total]}}. Cu `ids`, fiecare sarcina din lista
+    apare chiar fara nicio rulare valida (cu zero observatii), ca sa ramana in bootstrap si in raport."""
+    ag: dict = {sid: {c: [0, 0, 0, 0.0] for c in CELULE} for sid in (ids or [])}
     for o in obs:
         d = ag.setdefault(o["sarcina"], {c: [0, 0, 0, 0.0] for c in CELULE})
         for h in HS:
@@ -179,24 +186,36 @@ ETICHETE = {
 
 
 def verdict_diferenta(masura: str, valoare: float, b: dict) -> tuple[str, str]:
-    """PROTOCOL 8.2 / 8.5: aceeasi regula simetrica, prag 10 pp, echivalenta testata prima."""
+    """PROTOCOL 8.2 / 8.5: aceeasi regula simetrica, prag 10 pp, echivalenta testata prima.
+    Al doilea element: ce ar fi produs fiecare dintre celelalte verdicte, cu prioritatea echivalentei (audit, I4)."""
     poz, neg, ech = ETICHETE[masura]
     lo, hi = b["ic"]
     if b["nedefinite"] or lo != lo or hi != hi or valoare != valoare:
         return (f"neconcludent ({masura} nedefinit in {b['nedefinite']} din {ITERATII} extrageri bootstrap)",
-                f"Un IC definit pentru {masura} cere observatii in toate celulele, in fiecare extragere.")
-    if lo > -PRAG_PP and hi < PRAG_PP:
+                f"Un IC definit pentru {masura} cere ca, in fiecare extragere bootstrap, ambele celule comparate sa aiba "
+                f"observatii; aici {b['nedefinite']} extrageri au avut o celula fara observatii.")
+    P = PRAG_PP
+    if lo > -P and hi < P:
         semn = " (IC exclude 0: diferenta reala, dar sub pragul practic)" if lo > 0 or hi < 0 else ""
-        v = ech + semn
+        v, cheie = ech + semn, "ech"
     elif lo > 0:
-        v = poz
+        v, cheie = poz, "poz"
     elif hi < 0:
-        v = neg
+        v, cheie = neg, "neg"
     else:
-        v = "neconcludent"
-    opus = (f"Regula: '{poz}' cere limita inferioara > 0 (aici {lo:+.1f}); '{neg}' cere limita superioara < 0 "
-            f"(aici {hi:+.1f}); '{ech}' cere IC complet in (-{PRAG_PP:.0f}, +{PRAG_PP:.0f}) "
-            f"(aici [{lo:+.1f}, {hi:+.1f}]).")
+        v, cheie = "neconcludent", "nec"
+    conditii = {
+        "ech": f"'{ech}' ar fi cerut IC complet in (-{P:.0f}, +{P:.0f}), adica limita inferioara > -{P:.0f} si "
+               f"limita superioara < +{P:.0f}",
+        "poz": f"'{poz}' ar fi cerut limita inferioara > 0 si, pentru ca echivalenta are prioritate, "
+               f"limita superioara >= +{P:.0f}",
+        "neg": f"'{neg}' ar fi cerut limita superioara < 0 si, pentru ca echivalenta are prioritate, "
+               f"limita inferioara <= -{P:.0f}",
+        "nec": f"'neconcludent' ar fi cerut un IC care contine 0 si iese din (-{P:.0f}, +{P:.0f})",
+    }
+    opus = (f"Regula, in ordine: (1) echivalenta, (2) limita inferioara > 0, (3) limita superioara < 0, (4) altfel "
+            f"neconcludent. IC observat [{lo:+.1f}, {hi:+.1f}] -> '{v}'. "
+            + "; ".join(t for k, t in conditii.items() if k != cheie) + ".")
     return v, opus
 
 
@@ -204,15 +223,20 @@ def verdict_timp(R: float, b: dict) -> tuple[str, str]:
     lo, hi = b["ic"]
     if b["nedefinite"] or R != R or lo != lo or hi != hi:
         return (f"neconcludent (raport de timp nedefinit in {b['nedefinite']} din {ITERATII} extrageri bootstrap)",
-                "Un IC definit pentru R cere reusite in cel putin una dintre cele doua celule, in fiecare extragere.")
+                "Un IC definit pentru R cere, in fiecare extragere bootstrap, observatii in ambele celule si cel putin "
+                "o reusita in cel putin una dintre ele (infinit/infinit si celula neobservata sunt nedefinite); "
+                f"aici {b['nedefinite']} extrageri au fost nedefinite.")
     if R < 1 and hi < 1:
-        v = "verificarea formatului este mai ieftina pe reusita"
+        v, cheie = "verificarea formatului este mai ieftina pe reusita", "v"
     elif R > 1 and lo > 1:
-        v = "modelul mai mare este mai ieftin pe reusita"
+        v, cheie = "modelul mai mare este mai ieftin pe reusita", "m"
     else:
-        v = "neconcludent"
-    opus = (f"Regula: 'verificarea formatului mai ieftina' cere R < 1 si IC complet sub 1; 'modelul mai ieftin' cere "
-            f"R > 1 si IC complet peste 1; aici R = {fmt(R, 2)}, IC = [{fmt(lo, 2)}, {fmt(hi, 2)}].")
+        v, cheie = "neconcludent", "n"
+    conditii = {"v": "'verificarea formatului mai ieftina' ar fi cerut R < 1 si IC complet sub 1",
+                "m": "'modelul mai mare mai ieftin' ar fi cerut R > 1 si IC complet peste 1",
+                "n": "'neconcludent' ar fi cerut un IC care contine 1"}
+    opus = (f"R = {fmt(R, 2)}, IC = [{fmt(lo, 2)}, {fmt(hi, 2)}] -> '{v}'. "
+            + "; ".join(t for k, t in conditii.items() if k != cheie) + ".")
     return v, opus
 
 
@@ -239,6 +263,9 @@ def tipuri_esec(obs: list[dict]) -> dict:
         out[nume_celula(m, h)] = {
             "format": {t: sum(1 for o in sel if o[f"tip_{h}"][0] == t) for t in TIPURI_FORMAT},
             "continut": {t: sum(1 for o in sel if o[f"tip_{h}"][1] == t) for t in TIPURI_CONTINUT},
+            # audit, I3: raspunsuri acceptate FARA marcajul RASPUNS: (subcategorie a formatului gresit)
+            "fara_marcaj": sum(1 for o in sel if o[f"raspuns_{h}"] is not None
+                               and not oracol2.are_marcaj(o[f"raspuns_{h}"])),
             "n": len(sel)}
     return out
 
@@ -298,7 +325,10 @@ def pe_sarcini(ag: dict) -> dict:
         out[sid] = {nume_celula(*c): f"{d[c][1]}/{d[c][0]}" for c in CELULE}
         reus = [d[c][1] for c in CELULE]
         n = [d[c][0] for c in CELULE]
-        out[sid]["neinformativa"] = (sum(reus) == 0) or all(r == k and k > 0 for r, k in zip(reus, n))
+        # Lipsa observatiilor (n = 0) nu este acelasi lucru cu 0% reusite (audit, B2).
+        out[sid]["fara_observatii"] = [nume_celula(*c) for c in CELULE if d[c][0] == 0]
+        observata = all(k > 0 for k in n)
+        out[sid]["neinformativa"] = observata and ((sum(reus) == 0) or all(r == k for r, k in zip(reus, n)))
     return out
 
 
@@ -340,11 +370,13 @@ def curat(a: str | None) -> str:
 
 
 def tabel_tipuri(tip: dict) -> list[str]:
-    linii = ["| Celula | n | format corect | format gresit | fara raspuns | corect | valoare | citare | abtinere | limita pasi |",
-             "|---|---|---|---|---|---|---|---|---|---|"]
+    linii = ["| Celula | n | format corect | format gresit | din care fara marcaj | fara raspuns | corect | valoare | "
+             "citare | abtinere | limita pasi |",
+             "|---|---|---|---|---|---|---|---|---|---|---|"]
     for nume, v in tip.items():
         f, c = v["format"], v["continut"]
-        linii.append(f"| {nume} | {v['n']} | {f['corect']} | {f['gresit']} | {f['fara_raspuns']} | {c['corect']} | "
+        linii.append(f"| {nume} | {v['n']} | {f['corect']} | {f['gresit']} | {v['fara_marcaj']} | {f['fara_raspuns']} | "
+                     f"{c['corect']} | "
                      f"{c['valoare']} | {c['citare']} | {c['abtinere']} | {c['limita_pasi']} |")
     return linii
 
@@ -378,7 +410,11 @@ def rezumat_din(rez: dict) -> str:
                      f"pentru un verdict definit (PROTOCOL 8.2).")
     linii += ["", f"R = T(4B-HF) / T(9B-H0) = {fmt(m['R'], 2)}, IC95 [{fmt(ic['R'][0], 2)}, {fmt(ic['R'][1], 2)}]",
               f"Verdict timp: **{rez['verdicte']['R']['verdict']}**", f"_{rez['verdicte']['R']['opus']}_", "",
-              f"**{rez['concluzie_practica']}**", "", "## Comparatii secundare confirmatorii", ""]
+              f"**{rez['concluzie_practica']}**"]
+    if rez["afectat_de_infrastructura"]:       # audit, I5
+        linii.append(f"**Atentie: rezultat afectat de infrastructura** ({fmt(rez['invalide_definitiv_procent'], 2)}% "
+                     f"rulari invalide definitiv, peste pragul de 5%; PROTOCOL 7.4).")
+    linii += ["", "## Comparatii secundare confirmatorii", ""]
     for k, titlu in (("Dc", "Dc = pc(4B-HF) - pc(9B-H0) (pe continut)"), ("E", "E = p(4B-HF) - p(4B-HV)")):
         linii += [f"{titlu} = {fmt(m[k])} pp, IC95 [{fmt(ic[k][0])}, {fmt(ic[k][1])}]",
                   f"Verdict: **{rez['verdicte'][k]['verdict']}**", f"_{rez['verdicte'][k]['opus']}_", ""]
@@ -387,7 +423,10 @@ def rezumat_din(rez: dict) -> str:
         linii.append(f"- {k} = {fmt(m[k])} pp, IC95 [{fmt(ic[k][0])}, {fmt(ic[k][1])}]")
     linii += ["", "Tipuri de esec (format / continut):", ""] + tabel_tipuri(rez["tipuri_esec"])
     neinf = [s for s, v in rez["pe_sarcini"].items() if v["neinformativa"]]
-    linii += ["", f"Sarcini neinformative (raman in analiza): {', '.join(neinf) if neinf else 'niciuna'}", "",
+    fara_obs = [f"{s} ({', '.join(v['fara_observatii'])})" for s, v in rez["pe_sarcini"].items() if v["fara_observatii"]]
+    linii += ["", f"Sarcini neinformative (raman in analiza): {', '.join(neinf) if neinf else 'niciuna'}",
+              f"Sarcini cu celule fara nicio observatie valida (raman in bootstrap): "
+              f"{'; '.join(fara_obs) if fara_obs else 'niciuna'}", "",
               "Rulari excluse (invalide de doua ori) pe model: " +
               ", ".join(f"{k}: {v['invalide_definitiv']} din {v['planificate']}" for k, v in rez["excluse_pe_model"].items()),
               ""]
@@ -395,43 +434,76 @@ def rezumat_din(rez: dict) -> str:
 
 
 def scrie_atomic(cale: Path, text: str) -> None:
-    tmp = cale.with_suffix(cale.suffix + ".tmp")
+    tmp = cale.with_suffix(cale.suffix + f".{os.getpid()}.tmp")     # fisier temporar propriu procesului (audit, I2)
     tmp.write_text(text, encoding="utf-8", newline="\n")
     os.replace(tmp, cale)
 
 
 # ---------------------------------------------------------------- analiza principala
 
+def text_raspunsuri(obs: list[dict], inreg: list[dict]) -> str:
+    return "\n".join(["# Raspunsurile rularii principale (pentru citirea manuala)", "",
+                      "Coloane: verdictul oracolului si (format/continut), apoi raspunsurile finale.", ""]
+                     + tabel_raspunsuri(obs, inreg)) + "\n"
+
+
+def verificari_inainte_de_analiza() -> list[str]:
+    """Versiunea inghetata (exp. 1 si 2), acelasi manifest la toate sesiunile, jurnalul identic cu ultimul punct
+    de control si integritatea datelor (PROTOCOL 8.8, 10; audit, I1)."""
+    probleme = verifica2.verifica_exp1()
+    probleme += verifica2.verifica_sums()
+    probleme += verifica2.verifica_manifest_sesiuni("principal")
+    probleme += verifica2.verifica_checkpoint("principal", exact=True)
+    if not probleme:
+        ok, p_int, _ = verifica2.integritate("principal")
+        probleme += [] if ok else p_int
+    return probleme
+
+
 def principal(partial: bool, iteratii: int = ITERATII) -> int:
     out_dir = BASE / "rezultate"
-    out_json, out_md = out_dir / "rezultate.json", out_dir / "rezumat.md"
+    out_json, out_md, out_rasp = out_dir / "rezultate.json", out_dir / "rezumat.md", out_dir / "raspunsuri.md"
+    blocare = out_dir / ".analiza.lock"
+    probleme = verificari_inainte_de_analiza()
+    if probleme:
+        print("OPRIT: verificarile dinaintea analizei nu au trecut:\n  " + "\n  ".join(probleme))
+        return 2
     if out_json.exists():
-        if out_md.exists():
+        # Analiza a fost deja publicata: se refac doar documentele lipsa, fara bootstrap (audit, I2).
+        lipsa = [p for p in (out_md, out_rasp) if not p.exists()]
+        if not lipsa:
             print("OPRIT: analiza principala a fost deja rulata (experiment-2/rezultate/rezultate.json exista). "
                   "Se ruleaza o singura data.")
             return 2
         rez = json.loads(out_json.read_text(encoding="utf-8"))
-        scrie_atomic(out_md, rezumat_din(rez))
-        print("Rezumatul a fost refacut din rezultate.json (analiza nu a fost repetata).")
+        if out_md in lipsa:
+            scrie_atomic(out_md, rezumat_din(rez))
+        if out_rasp in lipsa:
+            _, obs_r, inreg_r = incarca("principal")
+            scrie_atomic(out_rasp, text_raspunsuri(obs_r, inreg_r))
+        print("Refacut din rezultate.json si din jurnalul validat (analiza nu a fost repetata): "
+              + ", ".join(p.name for p in lipsa))
+        if blocare.exists():
+            blocare.unlink()
         return 0
-    p1 = verifica2.verifica_exp1()
-    if p1:
-        print("OPRIT: fisierele experimentului 1 folosite aici nu sunt cele inghetate:\n  " + "\n  ".join(p1))
-        return 2
-    probleme_cp = verifica2.verifica_checkpoint("principal", exact=True)
-    if probleme_cp:
-        print("OPRIT: jurnalul de rulari nu corespunde ultimei sesiuni inchise:\n  " + "\n  ".join(probleme_cp))
-        return 2
-    ok, probleme, numar = verifica2.integritate("principal")
-    if not ok:
-        print("OPRIT: integritatea datelor nu este OK:\n  " + "\n  ".join(probleme))
-        return 2
+    numar = {k: v for k, v in verifica2.integritate("principal")[2].items()}
     incomplet = numar["neinceputa"] + numar["de_reluat"]
     if incomplet and not partial:
         print(f"OPRIT: planul nu este complet ({numar}). Foloseste --partial doar daca opresti experimentul inainte de final.")
         return 2
+    # Rezervare exclusiva, inainte de bootstrap (audit, I2): un al doilea proces nu poate porni analiza.
+    out_dir.mkdir(exist_ok=True)
+    try:
+        fd = os.open(blocare, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError:
+        print("OPRIT: o analiza a fost deja pornita (experiment-2/rezultate/.analiza.lock exista) si nu a publicat "
+              "rezultate.json. Daca nu ruleaza alt proces, analiza a fost intrerupta: sterge manual fisierul .lock, "
+              "consemneaza intreruperea in raport si porneste din nou.")
+        return 2
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(f"pid {os.getpid()}\n")
     _, obs, inreg = incarca("principal")
-    ag = agrega_pe_sarcina(obs)
+    ag = agrega_pe_sarcina(obs, sarcini_plan("principal"))      # toate sarcinile planului (audit, B2)
     st = statistici(ag, sorted(ag))
     m = masuri(st)
     bs = bootstrap(ag, iteratii)
@@ -468,14 +540,11 @@ def principal(partial: bool, iteratii: int = ITERATII) -> int:
         "parametri": {"iteratii": iteratii, "seed_bootstrap": SEED_BOOTSTRAP, "prag_pp": PRAG_PP,
                       "unitate_reesantionare": "sarcina"},
     }
-    out_dir.mkdir(exist_ok=True)
     scrie_atomic(out_json, json.dumps(rezultat, ensure_ascii=False, indent=1, allow_nan=False) + "\n")
-    scrie_atomic(out_dir / "raspunsuri.md", "\n".join(
-        ["# Raspunsurile rularii principale (pentru citirea manuala)", "",
-         "Coloane: verdictul oracolului si (format/continut), apoi raspunsurile finale.", ""]
-        + tabel_raspunsuri(obs, inreg)) + "\n")
+    scrie_atomic(out_rasp, text_raspunsuri(obs, inreg))
     text = rezumat_din(rezultat)
     scrie_atomic(out_md, text)
+    blocare.unlink()
     print(text)
     return 0
 
@@ -487,7 +556,8 @@ def contori_h0(obs: list[dict]) -> dict:
     out = {}
     for m in ("4B", "9B"):
         sel = [o for o in obs if o["model"] == m]
-        d = {"format_gresit": sum(1 for o in sel if o["tip_h0"][0] == "gresit")}
+        d = {"format_gresit": sum(1 for o in sel if o["tip_h0"][0] == "gresit"),
+             "fara_marcaj": sum(1 for o in sel if o["raspuns_h0"] is not None and not oracol2.are_marcaj(o["raspuns_h0"]))}
         for t in ("valoare", "citare", "abtinere", "limita_pasi"):
             d[t] = sum(1 for o in sel if o["tip_h0"][1] == t)
         d["n"] = len(sel)
@@ -504,7 +574,7 @@ def raport_faza(faza: str) -> tuple[list[str], list[dict]]:
               "", "## Verificarea prin LLM (HV)", "", "```", json.dumps(stat_verificator(obs), ensure_ascii=False, indent=1),
               "```", ""]
     ag = agrega_pe_sarcina(obs)
-    if ag:
+    if obs:
         st = statistici(ag, sorted(ag))
         linii += ["| Celula | reusite / n | pe continut / n | timp total (s) |", "|---|---|---|---|"]
         for c in CELULE:
@@ -528,34 +598,65 @@ def pilot() -> int:
     return 0
 
 
+CONTORI_PRAG = ("format_gresit", "valoare", "citare", "abtinere", "limita_pasi")
+
+
 def compara_minipilot(c_pilot: dict, c_mini: dict) -> tuple[bool, list[str]]:
-    """PROTOCOL 9.4: schimbare mare = |diferenta| >= 5 (din 25) la oricare contor H0, la oricare model."""
+    """PROTOCOL 9.4: schimbare mare = |diferenta| >= 5 (din 25) la oricare contor H0, la oricare model.
+    Omisiunea marcajului se afiseaza informativ (este inclusa in „format_gresit”)."""
     mare, linii = False, ["| Model | Contor (H0) | Pilot | Mini-pilot | Diferenta | Peste prag |", "|---|---|---|---|---|---|"]
     for m in ("4B", "9B"):
-        for k in ("format_gresit", "valoare", "citare", "abtinere", "limita_pasi"):
+        for k in CONTORI_PRAG:
             a, b = c_pilot[m][k], c_mini[m][k]
             peste = abs(b - a) >= PRAG_MINIPILOT
             mare |= peste
             linii.append(f"| {m} | {k} | {a} | {b} | {b - a:+d} | {'DA' if peste else 'nu'} |")
+        a, b = c_pilot[m]["fara_marcaj"], c_mini[m]["fara_marcaj"]
+        linii.append(f"| {m} | din care fara marcaj (informativ) | {a} | {b} | {b - a:+d} | — |")
     return mare, linii
 
 
+def acoperire(faza: str) -> list[str]:
+    """Audit, B1: o faza se poate compara doar daca sesiunile sunt inchise, datele sunt integre si fiecare model are
+    cate o rulare valida pentru fiecare sarcina din plan."""
+    probleme = [f"{faza}: {p}" for p in verifica2.verifica_checkpoint(faza, exact=True)]
+    ok, p_int, _ = verifica2.integritate(faza)
+    probleme += [] if ok else [f"{faza}: {p}" for p in p_int]
+    if probleme:
+        return probleme
+    plan = json.loads(verifica2.cale_plan(faza).read_text(encoding="utf-8"))
+    valide = {(r["model"], r["sarcina"]) for r in verifica2.citeste_rulari(verifica2.cale_rulari(faza))
+              if r["stare"] == "VALIDA"}
+    for b in plan["blocuri"]:
+        lipsa = sorted(r["sarcina"] for r in b["rulari"] if (b["model"], r["sarcina"]) not in valide)
+        if lipsa:
+            probleme.append(f"{faza}: modelul {b['model']} nu are rulari valide pentru {len(lipsa)} sarcini: "
+                            + ", ".join(lipsa))
+    return probleme
+
+
 def minipilot() -> int:
+    probleme = acoperire("pilot") + acoperire("minipilot")
     linii, obs = raport_faza("minipilot")
     _, obs_p, _ = incarca("pilot")
     mare, tabel = compara_minipilot(contori_h0(obs_p), contori_h0(obs))
-    comparatie = ["## Comparatia cu pilotul (PROTOCOL 9.4)", ""] + tabel + [
-        "", f"**Schimbare mare de comportament: {'DA' if mare else 'NU'}** (prag: diferenta de cel putin "
-            f"{PRAG_MINIPILOT} din 25 la oricare contor, la oricare model)."]
-    if mare:
-        comparatie.append("Decizia autorului: revenirea la textul pilotat sau inghetarea textului corectat, cu limita "
-                          "declarata. Nu exista a doua corectura.")
+    comparatie = ["## Comparatia cu pilotul (PROTOCOL 9.4)", ""] + tabel + [""]
+    if probleme:
+        comparatie += ["**Pragul NU poate fi evaluat (NEEVALUABIL):** fazele nu au aceleasi 25 de sarcini, complete si "
+                       "integre, pentru fiecare model. Contoarele de mai sus sunt doar informative.", ""]
+        comparatie += [f"- {p}" for p in probleme]
+    else:
+        comparatie.append(f"**Schimbare mare de comportament: {'DA' if mare else 'NU'}** (prag: diferenta de cel putin "
+                          f"{PRAG_MINIPILOT} din 25 la oricare contor, la oricare model).")
+        if mare:
+            comparatie.append("Decizia autorului: revenirea la textul pilotat sau inghetarea textului corectat, cu limita "
+                              "declarata. Nu exista a doua corectura.")
     linii = linii[:2] + comparatie + [""] + linii[2:]
     out_dir = BASE / "rezultate" / "minipilot"
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "minipilot.md").write_text("\n".join(linii) + "\n", encoding="utf-8", newline="\n")
     print("\n".join(linii))
-    return 0
+    return 1 if probleme else 0
 
 
 def main() -> int:

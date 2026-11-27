@@ -88,6 +88,49 @@ def verifica_exp1() -> list[str]:
             probleme.append(f"experimentul 1: lipseste {cale}")
         elif sha256(p) != asteptat[cale]:
             probleme.append(f"experimentul 1: modificat {cale}")
+    return probleme + verifica_inventar(asteptat)
+
+
+def verifica_inventar(asteptat: dict[str, str]) -> list[str]:
+    """Audit, B3: inventarul folderelor de sarcini trebuie sa fie exact cel inghetat. Se compara (a) toate fisierele
+    din data/sarcini/ cu lista din SHA256SUMS al exp. 1 si (b), pe fiecare sarcina, lista pe care o vede agentul
+    (functia files_allowed a agentului v0.1) cu fisierele inghetate ale sarcinii."""
+    import agent_v0_1_original as v01          # experimentul 1, inghetat
+    inghetate = {c for c in asteptat if c.startswith("data/sarcini/")}
+    probleme = []
+    if C.SARCINI1_DIR.is_dir():
+        reale = {p.relative_to(C.ROOT).as_posix() for p in C.SARCINI1_DIR.rglob("*") if p.is_file()}
+        for cale in sorted(reale - inghetate):
+            probleme.append(f"experimentul 1: fisier nou, neinghetat: {cale}")
+    pe_sarcina: dict[str, set[str]] = {}
+    for c in inghetate:
+        _, _, sid, nume = c.split("/", 3)
+        pe_sarcina.setdefault(sid, set()).add(nume)
+    for sid, nume in sorted(pe_sarcina.items()):
+        vazute = {p.name for p in v01.files_allowed(C.folder_sarcina(sid))}
+        if vazute != nume:
+            probleme.append(f"experimentul 1: agentul vede alte fisiere in {sid}: {sorted(vazute)} != {sorted(nume)}")
+    return probleme
+
+
+def sha_manifest() -> str | None:
+    """SHA-256 al manifestului experimentului 2 (None daca nu exista inca)."""
+    return sha256(SUMS) if SUMS.exists() else None
+
+
+def verifica_manifest_sesiuni(faza: str = "principal") -> list[str]:
+    """Audit, I1: toate sesiunile fazei au rulat cu acelasi manifest, identic cu cel de acum."""
+    actual = sha_manifest()
+    ses = BASE / "data" / "sesiuni.jsonl"
+    if not ses.exists():
+        return []
+    probleme = []
+    for l in ses.read_text(encoding="utf-8").splitlines():
+        if not l.strip():
+            continue
+        s = json.loads(l)
+        if s.get("faza") == faza and s.get("sha256_manifest") != actual:
+            probleme.append(f"sesiunea {s.get('sesiune')} a rulat cu alt manifest SHA256SUMS decat cel de acum")
     return probleme
 
 
@@ -153,9 +196,8 @@ def verifica_checkpoint(faza: str, exact: bool) -> list[str]:
     cale = cale_rulari(faza)
     if cp is None:
         return [] if (not cale.exists() or not exact) else ["nu exista nicio sesiune inchisa pentru aceasta faza"]
-    if not cale.exists():
-        return ["jurnalul de rulari lipseste, desi exista sesiuni consemnate"]
-    date = cale.read_bytes()
+    # Audit, B4: jurnalul absent este tratat ca jurnal gol (o sesiune oprita inainte de prima rulare consemneaza 0 octeti).
+    date = cale.read_bytes() if cale.exists() else b""
     n = cp["octeti_rulari"]
     if len(date) < n:
         return [f"jurnalul este mai scurt decat la ultima sesiune ({len(date)} < {n} octeti)"]

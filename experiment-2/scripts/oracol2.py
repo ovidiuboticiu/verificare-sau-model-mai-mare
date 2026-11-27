@@ -7,6 +7,7 @@
 """
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -50,6 +51,7 @@ def evalueaza(sarcina: dict, raspuns: str | None) -> dict:
     p = evalueaza_principal(sarcina, raspuns)
     c = evalueaza_continut(sarcina, raspuns)
     return {"reusita": p["reusita"], "reusita_continut": c["reusita"], "format_ok": format_ok(raspuns),
+            "are_marcaj": (raspuns is not None) and are_marcaj(raspuns),
             "valoare": p["valoare"], "valoare_continut": c["valoare"], "valoare_ok_continut": c["valoare_ok"],
             "citare_ok": c["citare_ok"]}
 
@@ -62,7 +64,9 @@ def tip_esec(sarcina: dict, raspuns: str | None) -> tuple[str, str]:
         return "fara_raspuns", "limita_pasi"
     fmt = "corect" if format_ok(raspuns) else "gresit"
     c = evalueaza_continut(sarcina, raspuns)
-    necunoscut = oracol.normalizeaza(c["valoare"] or "").startswith("necunoscut")
+    # Abtinere = primul cuvant al valorii este exact „necunoscut” (nu „necunoscuta” etc.; audit, I3).
+    m = re.match(r"[a-z]+", oracol.normalizeaza(c["valoare"] or ""))
+    necunoscut = bool(m) and m.group(0) == "necunoscut"
     if necunoscut and oracol.normalizeaza(sarcina["raspuns"]) != "necunoscut":
         return fmt, "abtinere"
     if c["reusita"]:

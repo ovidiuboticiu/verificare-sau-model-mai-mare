@@ -120,25 +120,89 @@ class TestCapCoada2(unittest.TestCase):
             da = lambda _p: ""  # noqa: E731
             run = lambda faza, n=None: ruleaza.ruleaza_sesiune(faza, n, apel=apel, intrare=da,  # noqa: E731
                                                                modele_disponibile=modele)
+            D2 = dest / "experiment-2"
             with contextlib.redirect_stdout(io.StringIO()):
-                # Pilot si mini-pilot (neinghetat): permise, cu avertisment.
+                # Audit B1: mini-pilotul fara date nu poate da „NU”: este NEEVALUABIL, cu cod de iesire 1.
+                self.assertEqual(analiza.minipilot(), 1)
+                self.assertIn("NEEVALUABIL", (D2 / "rezultate" / "minipilot" / "minipilot.md").read_text(encoding="utf-8"))
+                # Audit B4: prima sesiune fara model disponibil -> cod 3; sesiunea urmatoare porneste normal.
+                self.assertEqual(ruleaza.ruleaza_sesiune("pilot", None, apel=apel, intrare=da,
+                                                         modele_disponibile=lambda: []), 3)
+                self.assertFalse(verifica.cale_rulari("pilot").exists())
                 for _ in range(3):
                     run("pilot")
+                self.assertTrue(all(v in ("valida", "invalida_definitiv") for v in verifica.stare_plan("pilot").values()))
                 self.assertEqual(analiza.pilot(), 0)
+                # Audit B3: un fisier in plus intr-un folder de sarcina blocheaza orice faza.
+                extra = dest / "data" / "sarcini" / "C01" / "nota.txt"
+                extra.write_text("Pretul real este 1 leu.\n", encoding="utf-8")
+                self.assertTrue(any("C01" in p for p in verifica.verifica_exp1()))
+                self.assertEqual(run("minipilot", 1), 2)
+                extra.unlink()
+                self.assertEqual(verifica.verifica_exp1(), [])
+                # Audit B4: o scriere intrerupta lasa o linie incompleta; sesiunea o recupereaza INAINTE de punctul
+                # de control, iar sesiunea urmatoare continua fara refuz.
+                originala = ruleaza.adauga_linie
+                contor = {"n": 0}
+
+                def scriere_intrerupta(cale, obiect):
+                    if cale == verifica.cale_rulari("minipilot"):
+                        contor["n"] += 1
+                        if contor["n"] == 3:
+                            with cale.open("a", encoding="utf-8", newline="\n") as f:
+                                f.write(json.dumps(obiect, ensure_ascii=False)[:40])
+                            raise KeyboardInterrupt
+                    originala(cale, obiect)
+
+                ruleaza.adauga_linie = scriere_intrerupta
+                try:
+                    self.assertEqual(run("minipilot"), 0)
+                finally:
+                    ruleaza.adauga_linie = originala
+                self.assertTrue((D2 / "data" / "minipilot_rulari.jsonl.fragment").exists())
+                self.assertEqual(verifica.verifica_checkpoint("minipilot", exact=True), [])
                 for _ in range(3):
                     run("minipilot")
                 self.assertEqual(analiza.minipilot(), 0)
                 # Principal fara inghetare: refuzat.
                 self.assertEqual(run("principal"), 2)
                 verifica.scrie_sums()
+                run("principal", 17)
+                # Audit I1: un manifest regenerat dupa o sesiune principala blocheaza rularea.
+                proto = D2 / "PROTOCOL.md"
+                original_proto = proto.read_bytes()
+                proto.write_bytes(original_proto + b"\n<!-- modificare -->\n")
+                verifica.scrie_sums()
+                self.assertEqual(run("principal", 1), 2)
+                proto.write_bytes(original_proto)
+                verifica.scrie_sums()
                 for _ in range(25):
                     run("principal", 17)
                     if all(v in ("valida", "invalida_definitiv") for v in verifica.stare_plan("principal").values()):
                         break
+                # Audit I1: o formula schimbata dupa ultima sesiune blocheaza analiza.
+                p_an = D2 / "scripts" / "analiza2.py"
+                original_an = p_an.read_bytes()
+                p_an.write_bytes(original_an + b"\n# alta formula\n")
+                self.assertEqual(analiza.principal(False, iteratii=1000), 2)
+                p_an.write_bytes(original_an)
+                # Audit I2: o analiza deja pornita (fisier de blocare) impiedica a doua pornire.
+                blocare = D2 / "rezultate" / ".analiza.lock"
+                blocare.write_text("pid 1\n", encoding="utf-8")
+                self.assertEqual(analiza.principal(False, iteratii=1000), 2)
+                blocare.unlink()
                 self.assertEqual(analiza.principal(False, iteratii=1000), 0)
+                self.assertFalse(blocare.exists())
+                self.assertEqual(analiza.principal(False, iteratii=1000), 2)
+                # Audit I2: un document lipsa se reface fara a repeta analiza.
+                rez_inainte = (D2 / "rezultate" / "rezultate.json").read_bytes()
+                (D2 / "rezultate" / "raspunsuri.md").unlink()
+                self.assertEqual(analiza.principal(False, iteratii=1000), 0)
+                self.assertTrue((D2 / "rezultate" / "raspunsuri.md").exists())
+                self.assertEqual((D2 / "rezultate" / "rezultate.json").read_bytes(), rez_inainte)
                 self.assertEqual(analiza.principal(False, iteratii=1000), 2)
                 # Un fisier modificat dupa inghetare (exp. 2) blocheaza rularea principala.
-                p = dest / "experiment-2" / "scripts" / "oracol2.py"
+                p = D2 / "scripts" / "oracol2.py"
                 original_o2 = p.read_bytes()
                 p.write_bytes(original_o2 + b"\n# modificare\n")
                 self.assertEqual(run("principal", 1), 2)
@@ -150,6 +214,10 @@ class TestCapCoada2(unittest.TestCase):
                 self.assertEqual(run("pilot", 1), 2)
                 p1.write_bytes(original_p1)
 
+            # Audit I5: rezumatul afiseaza calificarea de infrastructura cand pragul e depasit.
+            rez0 = json.loads((D2 / "rezultate" / "rezultate.json").read_text(encoding="utf-8"))
+            self.assertNotIn("afectat de infrastructura", analiza.rezumat_din(rez0))
+            self.assertIn("afectat de infrastructura", analiza.rezumat_din(dict(rez0, afectat_de_infrastructura=True)))
             ok, probleme, numar = verifica.integritate("principal")
             self.assertTrue(ok, probleme)
             self.assertEqual(numar["neinceputa"] + numar["de_reluat"], 0)
@@ -191,6 +259,7 @@ class TestCapCoada2(unittest.TestCase):
                 else:
                     self.assertNotIn("agent_F", roluri)
                     self.assertEqual(r["rezultat"]["hf"]["raspuns"], r["rezultat"]["h0"]["raspuns"])
+                    self.assertEqual(r["rezultat"]["hf"]["durata_ramura_s"], 0.0)        # audit, M1
                 ordine = [x["faza"] for x in r["rezultat"]["jurnal"] if x["faza"] in ("F", "V")]
                 if ordine:
                     self.assertEqual(ordine[0], r["ordine"][0])

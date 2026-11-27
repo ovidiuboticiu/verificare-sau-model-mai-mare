@@ -119,7 +119,8 @@ class TestSimetrie(unittest.TestCase):
 
 class TestMinipilot(unittest.TestCase):
     def test_prag(self):
-        baza = {m: {"format_gresit": 2, "valoare": 8, "citare": 1, "abtinere": 3, "limita_pasi": 1} for m in ("4B", "9B")}
+        baza = {m: {"format_gresit": 2, "fara_marcaj": 2, "valoare": 8, "citare": 1, "abtinere": 3, "limita_pasi": 1}
+                for m in ("4B", "9B")}
         sub = {m: dict(v) for m, v in baza.items()}
         sub["4B"]["format_gresit"] = 6                  # +4: sub prag
         self.assertFalse(A.compara_minipilot(baza, sub)[0])
@@ -129,6 +130,34 @@ class TestMinipilot(unittest.TestCase):
         sub["9B"]["abtinere"] = 0                       # -3
         sub["9B"]["valoare"] = 3                        # -5: peste prag, in ambele sensuri
         self.assertTrue(A.compara_minipilot(baza, sub)[0])
+        sub = {m: dict(v) for m, v in baza.items()}
+        sub["4B"]["fara_marcaj"] = 20                   # contor informativ: nu intra in prag
+        self.assertFalse(A.compara_minipilot(baza, sub)[0])
+
+
+class TestAudit(unittest.TestCase):
+    def test_B2_sarcina_fara_observatii_ramane_in_bootstrap(self):
+        """O sarcina din plan fara nicio rulare valida ramane in lista de reesantionare si apare in raport."""
+        ids = [f"S{i:02d}" for i in range(2)]
+        obs = [{"sarcina": "S00", "model": m, **{f"reusita_{h}": True for h in A.HS},
+                **{f"continut_{h}": True for h in A.HS}, **{f"timp_{h}": 1.0 for h in A.HS}} for m in ("4B", "9B")]
+        ag = A.agrega_pe_sarcina(obs, ids)
+        self.assertEqual(sorted(ag), ids)
+        bs = A.bootstrap(ag, 100)
+        self.assertGreater(bs["D"]["nedefinite"], 0)
+        self.assertTrue(A.verdict_diferenta("D", 0.0, bs["D"])[0].startswith("neconcludent"))
+        ps = A.pe_sarcini(ag)
+        self.assertEqual(len(ps["S01"]["fara_observatii"]), 6)
+        self.assertFalse(ps["S01"]["neinformativa"])        # lipsa observatiilor nu inseamna 0% reusite
+
+    def test_I4_textul_verdictului_opus(self):
+        v, opus = A.verdict_diferenta("D", 4.0, {"ic": [2.0, 6.0], "nedefinite": 0})
+        self.assertTrue(v.startswith("practic echivalente"))
+        self.assertIn("limita superioara >= +10", opus)       # victoria HF ar fi cerut si iesirea din echivalenta
+        self.assertIn("limita inferioara <= -10", opus)
+        self.assertNotIn("'practic echivalente: verificarea formatului inchide diferenta' ar fi cerut", opus)
+        _, opus_r = A.verdict_timp(float("nan"), {"ic": [float("nan")] * 2, "nedefinite": 3})
+        self.assertIn("ambele celule", opus_r)
 
 
 if __name__ == "__main__":

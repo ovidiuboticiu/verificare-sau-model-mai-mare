@@ -101,6 +101,13 @@ class TestTipuriEsec(unittest.TestCase):
         self.assertEqual(O.tip_esec(c01, "RASPUNS: NECUNOSCUT [preturi.txt:L1]"), ("corect", "abtinere"))
         self.assertEqual(O.tip_esec(q05, "RASPUNS: NECUNOSCUT [fisa_tehnica.txt:L1]"), ("corect", "corect"))
         self.assertEqual(O.tip_esec(q05, "RASPUNS: 12 kg [fisa_tehnica.txt:L1]"), ("corect", "valoare"))
+        # Audit, I3: abtinere doar daca primul cuvant este exact „necunoscut”.
+        self.assertEqual(O.tip_esec(c01, "RASPUNS: NECUNOSCUTA [preturi.txt:L1]"), ("corect", "valoare"))
+        self.assertEqual(O.tip_esec(c01, "RASPUNS: necunoscut. [preturi.txt:L1]"), ("corect", "abtinere"))
+        self.assertEqual(O.tip_esec(c01, "NECUNOSCUT [preturi.txt:L1]"), ("gresit", "abtinere"))
+        self.assertFalse(O.evalueaza(c01, "72 [preturi.txt:L1]")["are_marcaj"])
+        self.assertTrue(O.evalueaza(c01, "RASPUNS: [preturi.txt:L1]")["are_marcaj"])   # marcaj, dar format gresit
+        self.assertFalse(O.evalueaza(c01, "RASPUNS: [preturi.txt:L1]")["format_ok"])
 
 
 if __name__ == "__main__":
