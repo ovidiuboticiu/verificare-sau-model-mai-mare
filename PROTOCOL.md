@@ -1,6 +1,6 @@
 # Protocol — Verificare sau model mai mare?
 
-Stare: aprobat de autor pentru implementare; urmează auditul unic. Istoricul modificărilor se vede în Git.
+Stare: **înghețat** (tag Git `v1.0-inghetat`), după auditul unic și pilot; urmează rularea principală. Istoricul modificărilor se vede în Git.
 Repo: `ovidiuboticiu/verificare-sau-model-mai-mare` (privat până la final, apoi public).
 Cercetare independentă, asistată de AI: Claude construiește (protocol, cod, analiză, raport), ChatGPT/Codex face auditul unic, iar autorul ia deciziile și rulează experimentul.
 Limba de referință este româna; rezumatele în engleză sunt traduceri asistate de AI.
@@ -86,7 +86,7 @@ Verificatorul nu vede niciodată răspunsul corect sau oracolul. Dacă H1 stric�
 
 Fiecare sarcină are un folder plat cu 1–3 fișiere `.txt`, în română. Se rezolvă cu cel mult 3 citiri: listare + 3 citiri + finish = 5 pași, sub limita de 6. Fiecare întrebare se încheie cu același sufix, la toate cele 25 de sarcini (ca abținerea din Q05 să nu fie semnalată doar acolo):
 
-> Dacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT.
+> Dacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT și citează fișierul pe care l-ai verificat, de exemplu [fisier.txt:L1].
 > Răspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]
 
 Sursa unică a sarcinilor este `scripts/construieste_sarcini.py`. Scriptul scrie fișierele în `data/sarcini/<ID>/` și `data/sarcini.json`. Liniile-cheie sunt declarate printr-un fragment de text și transformate automat în numere de linie; scriptul se oprește dacă un fragment nu apare pe exact o linie.
@@ -240,6 +240,14 @@ Regulile sunt simetrice: același prag și aceeași procedură în ambele direc�
   - durata estimată a rulării principale (doar informativ, ca să știi cât timp de calcul îți trebuie);
   - dificultatea sarcinilor: dacă 4B-H0 rezolvă ≥ 23/25 sau ≤ 4/25 sarcini, dificultatea se ajustează.
 - **Corectura unică după pilot** poate atinge doar: erori de oracol, formulări ambigue, probleme de infrastructură și dificultatea (după pragul de mai sus). Urmează tagul.
+
+### 8.1 Rezultatul pilotului și corectura unică
+
+Pilotul (50 de rulări) a avut 50 de rulări valide, fără raționament și fără erori de infrastructură. Fiecare verdict al oracolului a fost verificat de mână și corespunde regulilor din 5.1. 4B-H0 a rezolvat 9 din 25 de sarcini, deci dificultatea nu se ajustează. Durata estimată a rulării principale este de aproximativ 1,4 ore de calcul.
+
+Pilotul a arătat un conflict de instrument: sufixul cerea „RASPUNS: NECUNOSCUT” fără să ceară și o citare, iar poarta de citare a agentului v0.1 respinge orice răspuns final fără citare. Toate cele 7 rulări fără răspuns (2 la 4B, 5 la 9B) au repetat „NECUNOSCUT” fără citare până la limita de pași, iar sarcina de abținere Q05 devenea practic imposibilă. **Corectura unică:** sufixul cere acum explicit citarea fișierului verificat și în cazul „NECUNOSCUT”. Agentul, poarta și oracolul rămân neschimbate.
+
+Decizie a autorului, fără modificare: un răspuns cu valoare și citare corecte, dar fără prefixul „RASPUNS:”, rămâne eșec (regula din 5.1).
 
 ## 9. Înghețare
 

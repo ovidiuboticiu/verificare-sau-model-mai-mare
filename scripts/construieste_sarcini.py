@@ -17,7 +17,8 @@ OUT_DIR = BASE / "data" / "sarcini"
 OUT_JSON = BASE / "data" / "sarcini.json"
 
 SUFIX = (
-    "\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT."
+    "\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT și citează fișierul pe care l-ai verificat,"
+    " de exemplu [fisier.txt:L1]."
     "\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]"
 )
 

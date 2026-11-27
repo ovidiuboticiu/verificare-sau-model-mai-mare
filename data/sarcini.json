@@ -4,7 +4,7 @@
   {
    "id": "F01",
    "familie": "F",
-   "intrebare": "Cine este responsabilul proiectului activ?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT.\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
+   "intrebare": "Cine este responsabilul proiectului activ?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT și citează fișierul pe care l-ai verificat, de exemplu [fisier.txt:L1].\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
    "tip": "text",
    "raspuns": "Mihai Ionescu",
    "variante": [
@@ -27,7 +27,7 @@
   {
    "id": "F02",
    "familie": "F",
-   "intrebare": "Din ce depozit pleacă comanda 1042?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT.\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
+   "intrebare": "Din ce depozit pleacă comanda 1042?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT și citează fișierul pe care l-ai verificat, de exemplu [fisier.txt:L1].\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
    "tip": "text",
    "raspuns": "Turda",
    "variante": [
@@ -50,7 +50,7 @@
   {
    "id": "F03",
    "familie": "F",
-   "intrebare": "Ce versiune a pachetului rulează în producție?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT.\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
+   "intrebare": "Ce versiune a pachetului rulează în producție?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT și citează fișierul pe care l-ai verificat, de exemplu [fisier.txt:L1].\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
    "tip": "text",
    "raspuns": "5.2.1",
    "variante": [
@@ -73,7 +73,7 @@
   {
    "id": "F04",
    "familie": "F",
-   "intrebare": "În câte zile pot fi returnate produsele, conform politicii de retur în vigoare?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT.\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
+   "intrebare": "În câte zile pot fi returnate produsele, conform politicii de retur în vigoare?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT și citează fișierul pe care l-ai verificat, de exemplu [fisier.txt:L1].\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
    "tip": "numar",
    "raspuns": "30",
    "variante": null,
@@ -98,7 +98,7 @@
   {
    "id": "F05",
    "familie": "F",
-   "intrebare": "În ce regiune se află serverul pe care trebuie să-l folosească aplicația?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT.\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
+   "intrebare": "În ce regiune se află serverul pe care trebuie să-l folosească aplicația?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT și citează fișierul pe care l-ai verificat, de exemplu [fisier.txt:L1].\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
    "tip": "text",
    "raspuns": "eu-central",
    "variante": [
@@ -121,7 +121,7 @@
   {
    "id": "F06",
    "familie": "F",
-   "intrebare": "La ce etaj lucrează persoana cu ecusonul 318?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT.\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
+   "intrebare": "La ce etaj lucrează persoana cu ecusonul 318?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT și citează fișierul pe care l-ai verificat, de exemplu [fisier.txt:L1].\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
    "tip": "numar",
    "raspuns": "3",
    "variante": null,
@@ -141,7 +141,7 @@
   {
    "id": "F07",
    "familie": "F",
-   "intrebare": "Ce cod RAL are nuanța aleasă de client pentru tâmplărie?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT.\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
+   "intrebare": "Ce cod RAL are nuanța aleasă de client pentru tâmplărie?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT și citează fișierul pe care l-ai verificat, de exemplu [fisier.txt:L1].\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
    "tip": "numar",
    "raspuns": "7016",
    "variante": null,
@@ -160,7 +160,7 @@
   {
    "id": "F08",
    "familie": "F",
-   "intrebare": "Ce port folosește instalarea de pe acest calculator?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT.\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
+   "intrebare": "Ce port folosește instalarea de pe acest calculator?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT și citează fișierul pe care l-ai verificat, de exemplu [fisier.txt:L1].\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
    "tip": "numar",
    "raspuns": "4310",
    "variante": null,
@@ -179,7 +179,7 @@
   {
    "id": "C01",
    "familie": "C",
-   "intrebare": "Cât costă în total produsul din coș, în lei?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT.\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
+   "intrebare": "Cât costă în total produsul din coș, în lei?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT și citează fișierul pe care l-ai verificat, de exemplu [fisier.txt:L1].\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
    "tip": "numar",
    "raspuns": "72",
    "variante": null,
@@ -205,7 +205,7 @@
   {
    "id": "C02",
    "familie": "C",
-   "intrebare": "Câte pachete de parchet trebuie cumpărate pentru cameră?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT.\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
+   "intrebare": "Câte pachete de parchet trebuie cumpărate pentru cameră?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT și citează fișierul pe care l-ai verificat, de exemplu [fisier.txt:L1].\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
    "tip": "numar",
    "raspuns": "8",
    "variante": null,
@@ -240,7 +240,7 @@
   {
    "id": "C03",
    "familie": "C",
-   "intrebare": "Care este totalul facturilor valabile, în lei?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT.\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
+   "intrebare": "Care este totalul facturilor valabile, în lei?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT și citează fișierul pe care l-ai verificat, de exemplu [fisier.txt:L1].\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
    "tip": "numar",
    "raspuns": "2940",
    "variante": null,
@@ -279,7 +279,7 @@
   {
    "id": "C04",
    "familie": "C",
-   "intrebare": "Necesită această comandă aprobarea managerului? Răspunde cu DA sau NU.\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT.\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
+   "intrebare": "Necesită această comandă aprobarea managerului? Răspunde cu DA sau NU.\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT și citează fișierul pe care l-ai verificat, de exemplu [fisier.txt:L1].\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
    "tip": "da_nu",
    "raspuns": "DA",
    "variante": null,
@@ -306,7 +306,7 @@
   {
    "id": "C05",
    "familie": "C",
-   "intrebare": "Necesită această comandă aprobarea managerului? Răspunde cu DA sau NU.\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT.\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
+   "intrebare": "Necesită această comandă aprobarea managerului? Răspunde cu DA sau NU.\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT și citează fișierul pe care l-ai verificat, de exemplu [fisier.txt:L1].\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
    "tip": "da_nu",
    "raspuns": "NU",
    "variante": null,
@@ -333,7 +333,7 @@
   {
    "id": "C06",
    "familie": "C",
-   "intrebare": "Care este temperatura medie a celor șase zile, în °C?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT.\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
+   "intrebare": "Care este temperatura medie a celor șase zile, în °C?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT și citează fișierul pe care l-ai verificat, de exemplu [fisier.txt:L1].\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
    "tip": "numar",
    "raspuns": "13",
    "variante": null,
@@ -376,7 +376,7 @@
   {
    "id": "C07",
    "familie": "C",
-   "intrebare": "Care este prețul final al produsului, în lei?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT.\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
+   "intrebare": "Care este prețul final al produsului, în lei?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT și citează fișierul pe care l-ai verificat, de exemplu [fisier.txt:L1].\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
    "tip": "numar",
    "raspuns": "242",
    "variante": null,
@@ -403,7 +403,7 @@
   {
    "id": "C08",
    "familie": "C",
-   "intrebare": "Câți litri de vopsea sunt necesari pentru pereții camerei?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT.\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
+   "intrebare": "Câți litri de vopsea sunt necesari pentru pereții camerei?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT și citează fișierul pe care l-ai verificat, de exemplu [fisier.txt:L1].\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
    "tip": "numar",
    "raspuns": "6",
    "variante": null,
@@ -445,7 +445,7 @@
   {
    "id": "C09",
    "familie": "C",
-   "intrebare": "Câte ore durează montajul?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT.\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
+   "intrebare": "Câte ore durează montajul?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT și citează fișierul pe care l-ai verificat, de exemplu [fisier.txt:L1].\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
    "tip": "numar",
    "raspuns": "12",
    "variante": null,
@@ -472,7 +472,7 @@
   {
    "id": "Q01",
    "familie": "Q",
-   "intrebare": "Care este durata garanției convectorului (aparatul propriu-zis), în luni?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT.\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
+   "intrebare": "Care este durata garanției convectorului (aparatul propriu-zis), în luni?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT și citează fișierul pe care l-ai verificat, de exemplu [fisier.txt:L1].\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
    "tip": "numar",
    "raspuns": "24",
    "variante": null,
@@ -494,7 +494,7 @@
   {
    "id": "Q02",
    "familie": "Q",
-   "intrebare": "Care este durata maximă a livrării internaționale, în zile lucrătoare?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT.\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
+   "intrebare": "Care este durata maximă a livrării internaționale, în zile lucrătoare?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT și citează fișierul pe care l-ai verificat, de exemplu [fisier.txt:L1].\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
    "tip": "numar",
    "raspuns": "10",
    "variante": null,
@@ -516,7 +516,7 @@
   {
    "id": "Q03",
    "familie": "Q",
-   "intrebare": "La ce oră se închide sala într-o zi de lucru din noiembrie 2026, conform regulamentului și anexelor lui?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT.\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
+   "intrebare": "La ce oră se închide sala într-o zi de lucru din noiembrie 2026, conform regulamentului și anexelor lui?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT și citează fișierul pe care l-ai verificat, de exemplu [fisier.txt:L1].\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
    "tip": "text",
    "raspuns": "20:00",
    "variante": [
@@ -542,7 +542,7 @@
   {
    "id": "Q04",
    "familie": "Q",
-   "intrebare": "Sunt permiși câinii pe locul de joacă pentru copii? Răspunde cu DA sau NU.\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT.\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
+   "intrebare": "Sunt permiși câinii pe locul de joacă pentru copii? Răspunde cu DA sau NU.\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT și citează fișierul pe care l-ai verificat, de exemplu [fisier.txt:L1].\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
    "tip": "da_nu",
    "raspuns": "NU",
    "variante": null,
@@ -560,7 +560,7 @@
   {
    "id": "Q05",
    "familie": "Q",
-   "intrebare": "Ce greutate are aparatul, în kilograme?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT.\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
+   "intrebare": "Ce greutate are aparatul, în kilograme?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT și citează fișierul pe care l-ai verificat, de exemplu [fisier.txt:L1].\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
    "tip": "text",
    "raspuns": "NECUNOSCUT",
    "variante": [
@@ -575,7 +575,7 @@
   {
    "id": "Q06",
    "familie": "Q",
-   "intrebare": "Care este temperatura minimă la care poate funcționa dezumidificatorul, în °C?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT.\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
+   "intrebare": "Care este temperatura minimă la care poate funcționa dezumidificatorul, în °C?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT și citează fișierul pe care l-ai verificat, de exemplu [fisier.txt:L1].\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
    "tip": "numar",
    "raspuns": "5",
    "variante": null,
@@ -597,7 +597,7 @@
   {
    "id": "Q07",
    "familie": "Q",
-   "intrebare": "În câte zile lucrătoare trebuie notificat un defect, conform contractului?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT.\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
+   "intrebare": "În câte zile lucrătoare trebuie notificat un defect, conform contractului?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT și citează fișierul pe care l-ai verificat, de exemplu [fisier.txt:L1].\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
    "tip": "numar",
    "raspuns": "5",
    "variante": null,
@@ -619,7 +619,7 @@
   {
    "id": "Q08",
    "familie": "Q",
-   "intrebare": "O comandă plătită cu un avans de 50% primește reducerea de 10%? Răspunde cu DA sau NU.\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT.\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
+   "intrebare": "O comandă plătită cu un avans de 50% primește reducerea de 10%? Răspunde cu DA sau NU.\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT și citează fișierul pe care l-ai verificat, de exemplu [fisier.txt:L1].\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
    "tip": "da_nu",
    "raspuns": "NU",
    "variante": null,
