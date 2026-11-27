@@ -6,9 +6,13 @@ import unicodedata
 
 CITARE = re.compile(r"\[([A-Za-z0-9_ .-]+\.(?:txt|md)):L(\d+)(?:-L(\d+))?\]")
 MARCAJ = re.compile(r"raspuns\s*:", re.IGNORECASE)
-# Numar cu separator de mii (2.940 / 2 940) sau numar zecimal cu virgula ori punct.
-MII = re.compile(r"(?<![\d.,])(-?\d{1,3}(?:[. ]\d{3})+)(?![\d]|[.,]\d)")
-NUMAR = re.compile(r"-?\d+(?:[.,]\d+)?")
+# Primul numar din valoare (PROTOCOL 5.1). Ordinea alternativelor conteaza:
+#  1) numar cu grupare de mii prin punct sau spatiu, optional cu zecimale dupa virgula: 2.940 / 2 940 / 2.940,00
+#  2) numar simplu, optional cu zecimale dupa virgula sau punct: 13 / 7,35 / 13.0
+NUMAR = re.compile(r"-?\d{1,3}(?:[. ]\d{3})+(?:,\d+)?(?![\d.,]\d)|-?\d+(?:[.,]\d+)?")
+SPATII = re.compile(r"[\u00a0\u2007\u2009\u202f]")          # spatii netaiate / inguste -> spatiu
+MINUS = re.compile(r"(?<![\d\w])[\u2212\u2013\u2012](?=\d)")  # minus tipografic in fata unei cifre
+PUNCT_FINAL = " .,;:!?\u2014\u2013"                              # punctuatie eliminata de la capete
 
 
 def fara_diacritice(s: str) -> str:
@@ -18,10 +22,10 @@ def fara_diacritice(s: str) -> str:
 
 
 def normalizeaza(s: str) -> str:
-    s = fara_diacritice(s).casefold()
+    s = fara_diacritice(SPATII.sub(" ", s)).casefold()
     s = s.replace("«", "").replace("»", "").replace('"', "").replace("„", "").replace("”", "").replace("'", "")
     s = re.sub(r"\s+", " ", s).strip()
-    return s.rstrip(" .;:!").strip()
+    return s.strip(PUNCT_FINAL).strip()
 
 
 def extrage_valoare(raspuns: str) -> str | None:
@@ -34,12 +38,32 @@ def extrage_valoare(raspuns: str) -> str | None:
     return rest
 
 
-def primul_numar(valoare: str) -> float | None:
-    v = MII.sub(lambda m: m.group(1).replace(".", "").replace(" ", ""), valoare)
+def _primul_numar_si_rest(valoare: str) -> tuple[float | None, str]:
+    v = MINUS.sub("-", SPATII.sub(" ", valoare))
     m = NUMAR.search(v)
     if not m:
-        return None
-    return float(m.group(0).replace(",", "."))
+        return None, ""
+    t = m.group(0)
+    if re.fullmatch(r"-?\d{1,3}(?:[. ]\d{3})+(?:,\d+)?", t):
+        t = t.replace(".", "").replace(" ", "")      # grupare de mii; zecimalele raman dupa virgula
+    return float(t.replace(",", ".")), v[m.end():]
+
+
+def primul_numar(valoare: str) -> float | None:
+    return _primul_numar_si_rest(valoare)[0]
+
+
+def unitate_dupa_numar(valoare: str) -> str:
+    """Primul cuvant scris dupa primul numar (fara cuvantul de legatura „de”), normalizat."""
+    _, rest = _primul_numar_si_rest(valoare)
+    cuvinte = [c for c in re.findall(r"[^\s\d,;.()\[\]/=×x*+-]+", normalizeaza(rest)) if c != "de"]
+    return cuvinte[0] if cuvinte else ""
+
+
+def unitate_interzisa(sarcina: dict, valoare: str) -> bool:
+    """Unitatea scrisa imediat dupa numar este explicit incompatibila cu cea ceruta (lista fixata pe sarcina)."""
+    u = unitate_dupa_numar(valoare)
+    return bool(u) and any(u.startswith(x) for x in (sarcina.get("unitati_interzise") or []))
 
 
 def citari(raspuns: str) -> list[tuple[str, int, int]]:
@@ -56,11 +80,11 @@ def valoare_corecta(sarcina: dict, valoare: str | None) -> bool:
     tip = sarcina["tip"]
     if tip == "numar":
         n = primul_numar(valoare)
-        return n is not None and abs(n - float(sarcina["raspuns"])) < 1e-9
+        return n is not None and abs(n - float(sarcina["raspuns"])) < 1e-9 and not unitate_interzisa(sarcina, valoare)
     norm = normalizeaza(valoare)
     if tip == "da_nu":
-        primul = re.split(r"[\s,.;:!]+", norm, maxsplit=1)[0] if norm else ""
-        return primul == normalizeaza(sarcina["raspuns"])
+        m = re.match(r"[a-z]+", norm)
+        return bool(m) and m.group(0) == normalizeaza(sarcina["raspuns"])
     if tip == "text":
         return norm in [normalizeaza(v) for v in sarcina["variante"]]
     raise ValueError(f"tip necunoscut: {tip}")

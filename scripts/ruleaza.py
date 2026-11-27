@@ -62,6 +62,20 @@ def ruleaza_sesiune(faza: str, max_rulari: int | None,
             return 2
         print("Atentie (pilot): experimentul nu este inca inghetat:\n  " + "\n  ".join(probleme_hash))
 
+    # 1b. Jurnalul de rulari: ultima linie incompleta se recupereaza explicit; continutul consemnat la
+    #     ultima sesiune inchisa trebuie sa fie neschimbat (PROTOCOL 6.3).
+    reparat = verifica.repara_ultima_linie(verifica.cale_rulari(faza))
+    if reparat:
+        print(f"Atentie: {reparat}")
+    probleme_cp = verifica.verifica_checkpoint(faza, exact=False)
+    if probleme_cp:
+        print("OPRIT: jurnalul de rulari nu corespunde ultimei sesiuni:\n  " + "\n  ".join(probleme_cp))
+        return 2
+    ok0, probleme0, _ = verifica.integritate(faza)
+    if not ok0:
+        print("OPRIT: probleme de integritate inainte de sesiune:\n  " + "\n  ".join(probleme0))
+        return 2
+
     # 2. Mediul.
     versiune_lms = intrare("Versiunea LM Studio afisata in aplicatie (Enter = 0.4.29): ").strip() or "0.4.29"
     runtime = intrare("Runtime GGUF din Settings > Runtime (Enter = CPU llama.cpp (Windows) v2.83.0): ").strip() \
@@ -143,10 +157,12 @@ def ruleaza_sesiune(faza: str, max_rulari: int | None,
         oprire = "oprita de utilizator (Ctrl+C)"
 
     ok, probleme, numar = verifica.integritate(faza)
-    sha = hashlib.sha256(fisier_rulari.read_bytes()).hexdigest() if fisier_rulari.exists() else None
+    date = fisier_rulari.read_bytes() if fisier_rulari.exists() else b""
     adauga_linie(SESIUNI, {"sesiune": sesiune, "faza": faza, "start_utc": start, "sfarsit_utc": acum(),
                            "rulari_efectuate": efectuate, "oprire": oprire, "integritate_ok": ok,
-                           "probleme": probleme, "stare": numar, "sha256_rulari": sha, "mediu": mediu})
+                           "probleme": probleme, "stare": numar, "reparat": reparat,
+                           "sha256_rulari": hashlib.sha256(date).hexdigest(), "octeti_rulari": len(date),
+                           "mediu": mediu})
     print(f"\nSesiune incheiata: {efectuate} rulari. Motiv oprire: {oprire or 'planul este complet'}")
     print(f"Stare: {numar}")
     print("INTEGRITATE OK" if ok else "PROBLEME DE INTEGRITATE:\n  " + "\n  ".join(probleme))

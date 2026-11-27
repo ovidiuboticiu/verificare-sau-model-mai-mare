@@ -69,10 +69,74 @@ def cale_plan(faza: str) -> Path:
     return BASE / "data" / ("plan.json" if faza == "principal" else "plan_pilot.json")
 
 
+class JurnalCorupt(Exception):
+    """O linie din mijlocul jurnalului nu poate fi citita (nu doar ultima linie, incompleta)."""
+
+
 def citeste_rulari(cale: Path) -> list[dict]:
+    """Citeste jurnalul JSONL. O ultima linie incompleta (scriere intrerupta) este ignorata aici si
+    recuperata explicit de repara_ultima_linie(); orice alta linie corupta ridica JurnalCorupt."""
     if not cale.exists():
         return []
-    return [json.loads(l) for l in cale.read_text(encoding="utf-8").splitlines() if l.strip()]
+    text = cale.read_text(encoding="utf-8")
+    linii = text.split("\n")
+    complete, rest = linii[:-1], linii[-1]          # rest = ce urmeaza dupa ultimul \n (gol daca fisierul e complet)
+    out = []
+    for i, l in enumerate(complete, 1):
+        if not l.strip():
+            continue
+        try:
+            out.append(json.loads(l))
+        except json.JSONDecodeError as exc:
+            raise JurnalCorupt(f"{cale.name}, linia {i}: {exc}") from exc
+    return out
+
+
+def repara_ultima_linie(cale: Path) -> str | None:
+    """Daca ultima linie e incompleta (fara \\n final), o muta intr-un fisier .fragment si o scoate din jurnal.
+    Intoarce un mesaj pentru jurnalul sesiunii sau None daca nu a fost nimic de reparat."""
+    if not cale.exists():
+        return None
+    date = cale.read_bytes()
+    if not date or date.endswith(b"\n"):
+        return None
+    taiere = date.rfind(b"\n") + 1
+    fragment = date[taiere:]
+    with cale.with_suffix(cale.suffix + ".fragment").open("ab") as f:
+        f.write(fragment + b"\n")
+    with cale.open("r+b") as f:
+        f.truncate(taiere)
+    return f"ultima linie incompleta ({len(fragment)} octeti) mutata in {cale.name}.fragment"
+
+
+def ultimul_checkpoint(faza: str) -> dict | None:
+    """Ultima sesiune inchisa a fazei (din data/sesiuni.jsonl), cu SHA-256 si dimensiunea jurnalului."""
+    ses = BASE / "data" / "sesiuni.jsonl"
+    if not ses.exists():
+        return None
+    linii = [json.loads(l) for l in ses.read_text(encoding="utf-8").splitlines() if l.strip()]
+    linii = [l for l in linii if l.get("faza") == faza and l.get("sha256_rulari") and l.get("octeti_rulari") is not None]
+    return linii[-1] if linii else None
+
+
+def verifica_checkpoint(faza: str, exact: bool) -> list[str]:
+    """Compara jurnalul cu ultimul checkpoint. exact=False (la reluare): prefixul consemnat trebuie sa fie identic,
+    liniile complete adaugate dupa el sunt permise. exact=True (inainte de analiza): fisierul trebuie sa fie identic."""
+    cp = ultimul_checkpoint(faza)
+    cale = cale_rulari(faza)
+    if cp is None:
+        return [] if (not cale.exists() or not exact) else ["nu exista nicio sesiune inchisa pentru aceasta faza"]
+    if not cale.exists():
+        return ["jurnalul de rulari lipseste, desi exista sesiuni consemnate"]
+    date = cale.read_bytes()
+    n = cp["octeti_rulari"]
+    if len(date) < n:
+        return [f"jurnalul este mai scurt decat la ultima sesiune ({len(date)} < {n} octeti)"]
+    if hashlib.sha256(date[:n]).hexdigest() != cp["sha256_rulari"]:
+        return ["continutul consemnat la ultima sesiune a fost modificat (SHA-256 diferit)"]
+    if exact and len(date) != n:
+        return ["jurnalul are linii adaugate dupa ultima sesiune inchisa; inchide o sesiune inainte de analiza"]
+    return []
 
 
 def stare_plan(faza: str) -> dict:
@@ -101,31 +165,39 @@ def integritate(faza: str) -> tuple[bool, list[str], dict]:
     plan = json.loads(cale_plan(faza).read_text(encoding="utf-8"))
     sarcini = {s["id"]: s for s in json.loads((BASE / "data" / "sarcini.json").read_text(encoding="utf-8"))["sarcini"]}
     in_plan = {r["id"]: (b, r) for b in plan["blocuri"] for r in b["rulari"]}
-    inreg = citeste_rulari(cale_rulari(faza))
+    try:
+        inreg = citeste_rulari(cale_rulari(faza))
+    except JurnalCorupt as exc:
+        return False, [str(exc)], {}
     probleme = []
-    vazute = set()
+    secventa: dict[str, list[tuple[int, str]]] = {}
     for i, r in enumerate(inreg, 1):
         lipsa = CAMPURI - set(r)
         if lipsa:
             probleme.append(f"linia {i}: campuri lipsa {sorted(lipsa)}")
             continue
-        cheie = (r["id_rulare"], r["incercare"])
-        if cheie in vazute:
-            probleme.append(f"linia {i}: dublura {cheie}")
-        vazute.add(cheie)
         if r["id_rulare"] not in in_plan:
             probleme.append(f"linia {i}: id in afara planului {r['id_rulare']}")
             continue
         b, pr = in_plan[r["id_rulare"]]
-        if (r["sarcina"], r["seed"], r["model"], r["bloc"]) != (pr["sarcina"], pr["seed"], b["model"], b["bloc"]):
-            probleme.append(f"linia {i}: nu corespunde planului")
-        if r["incercare"] not in (1, 2):
-            probleme.append(f"linia {i}: incercare invalida")
+        asteptat = (faza, pr["sarcina"], pr["seed"], b["model"], b["model_id"], b["bloc"], b["repetitie"])
+        gasit = (r["faza"], r["sarcina"], r["seed"], r["model"], r["model_id"], r["bloc"], r["repetitie"])
+        if gasit != asteptat:
+            probleme.append(f"linia {i}: nu corespunde planului ({gasit} != {asteptat})")
+        if r["stare"] not in ("VALIDA", "INVALIDA"):
+            probleme.append(f"linia {i}: stare necunoscuta {r['stare']!r}")
+        secventa.setdefault(r["id_rulare"], []).append((r["incercare"], r["stare"]))
         if r["stare"] == "VALIDA":
             s = sarcini[r["sarcina"]]
             for h in ("h0", "h1"):
                 if oracol.evalueaza(s, r["rezultat"][h]["raspuns"])["reusita"] != r[f"evaluare_{h}"]["reusita"]:
                     probleme.append(f"linia {i}: evaluarea {h} difera de oracol")
+    # Secvente permise pe ID (PROTOCOL 6.4): V1 | I1 | I1,V2 | I1,I2
+    permise = {((1, "VALIDA"),), ((1, "INVALIDA"),), ((1, "INVALIDA"), (2, "VALIDA")),
+               ((1, "INVALIDA"), (2, "INVALIDA"))}
+    for rid, sec in secventa.items():
+        if tuple(sec) not in permise:
+            probleme.append(f"{rid}: secventa de incercari nepermisa {sec}")
     st = stare_plan(faza)
     numar = {k: sum(1 for v in st.values() if v == k) for k in ("valida", "invalida_definitiv", "de_reluat", "neinceputa")}
     return (not probleme), probleme, numar
@@ -149,6 +221,8 @@ def main() -> int:
         print("IDENTIC cu versiunea inghetata." if not probleme else "DIFERENTE:\n  " + "\n  ".join(probleme))
         return 0 if not probleme else 1
     ok, probleme, numar = integritate(a.faza)
+    probleme += verifica_checkpoint(a.faza, exact=False)
+    ok = not probleme
     print(f"Rulari ({a.faza}): {numar}")
     print("INTEGRITATE OK" if ok else "PROBLEME DE INTEGRITATE:\n  " + "\n  ".join(probleme))
     return 0 if ok else 1

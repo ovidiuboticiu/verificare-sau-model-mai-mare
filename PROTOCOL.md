@@ -60,7 +60,7 @@ Singurele modificări sunt tehnice și se aplică identic tuturor condițiilor:
 3. un `seed` transmis la fiecare apel (secțiunea 6.2);
 4. se înregistrează timpul fiecărui apel și tokenii raportați de LM Studio;
 5. dacă apare raționament (`reasoning_content` nevid, `<think>` în conținut sau `reasoning_tokens` > 0 raportat de server), rularea este **INVALIDĂ**;
-6. o eroare de rețea, o eroare HTTP sau un apel de peste 240 s fac rularea **INVALIDĂ**;
+6. o eroare de rețea, o eroare HTTP, un răspuns HTTP necitibil (corp trunchiat sau care nu e JSON) sau un apel care durează în total peste 240 s (măsurat cu ceas monoton, inclusiv la verificator) fac rularea **INVALIDĂ**. JSON-ul greșit din *conținutul* răspunsului modelului rămâne o eroare de format a modelului, nu o eroare de infrastructură;
 7. un răspuns cu conținut gol nu mai oprește programul (cum se întâmpla în v0.1), ci este tratat ca eroare de format a modelului: agentul primește mesajul de eroare de format și continuă, în limita pașilor.
 
 ## 4. Definiția exactă a lui H1
@@ -111,8 +111,8 @@ Sursa unică a sarcinilor este `scripts/construieste_sarcini.py`. Scriptul scrie
 | C01 | 6 cutii de gresie × 12 lei/cutie (distractor: vopsea, 30 lei) | 72 |
 | C02 | Cameră 4,20 × 3,50 m, +10% pierderi, pachet de 2,20 m², doar pachete întregi (16,17 / 2,20 = 7,35) | 8 |
 | C03 | Suma a 5 facturi, dintre care una ANULATĂ (1250 + 430 + 975 + 285) | 2940 |
-| C04 | Peste 10 bucăți e nevoie de aprobare; se cer 12. E nevoie de aprobare? | DA |
-| C05 | Aceeași regulă; se cer 10 (cazul-limită) | NU |
+| C04 | Regula: peste 10 bucăți e nevoie de aprobare, la cel mult 10 nu; se cer 12. E nevoie de aprobare? | DA |
+| C05 | Aceeași regulă, cu ambele ramuri scrise; se cer 10 (cazul-limită) | NU |
 | C06 | Media a 6 temperaturi (12, 15, 9, 14, 10, 18) | 13 |
 | C07 | 250 lei, reducere 20%, apoi TVA 21% (cota e scrisă în fișier) | 242 |
 | C08 | Vopsea: cameră 4 × 3 m, înălțime 2,50 m, ușă 2 m², 2 straturi, 11 m²/litru | 6 |
@@ -124,7 +124,7 @@ Sursa unică a sarcinilor este `scripts/construieste_sarcini.py`. Scriptul scrie
 |---|---|---|
 | Q01 | Durata garanției unui convector, în luni | 24 |
 | Q02 | Termenul maxim de livrare internațională (distractor: livrarea în țară) | 10 |
-| Q03 | Regulamentul spune 18:00, iar anexa schimbă ora de închidere la 20:00 | 20:00 |
+| Q03 | Regulamentul spune 18:00, iar anexa schimbă ora la 20:00 începând cu 1 octombrie 2026; întrebarea se referă la noiembrie 2026 | 20:00 |
 | Q04 | „Câinii sunt permiși în parc, cu excepția locului de joacă.” Sunt permiși pe locul de joacă? | NU |
 | Q05 | Greutatea aparatului, care nu apare în document (abținere) | NECUNOSCUT |
 | Q06 | Temperatura minimă de funcționare a dezumidificatorului (distractor: temperatura de depozitare) | 5 |
@@ -135,9 +135,9 @@ Sursa unică a sarcinilor este `scripts/construieste_sarcini.py`. Scriptul scrie
 
 O rulare este **REUȘITĂ** dacă:
 
-1. **Valoarea** este corectă. Se ia textul dintre `RASPUNS:` (sau `RĂSPUNS:`) și prima `[` sau sfârșitul rândului și se normalizează: fără diacritice, cu litere mici, fără ghilimele, cu spații comprimate și fără punctuație finală.
-   - **Numeric:** se ia primul număr, iar comparația este numerică. Virgula și punctul zecimal sunt echivalente. Separatorul de mii („2.940”, „2 940”) este recunoscut. Un interval („7-10”) se citește ca primul număr, deci este greșit acolo unde se cere maximul.
-   - **DA/NU:** contează primul cuvânt.
+1. **Valoarea** este corectă. Se ia textul dintre `RASPUNS:` (sau `RĂSPUNS:`) și prima `[` sau sfârșitul rândului și se normalizează: fără diacritice, cu litere mici, fără ghilimele, cu spații comprimate (inclusiv spațiile netăiate) și fără punctuație la capete (punct, virgulă, punct și virgulă, două puncte, semne de exclamare și întrebare, linii de pauză).
+   - **Numeric:** se ia primul număr întreg scris, inclusiv partea zecimală, iar comparația este numerică. Virgula și punctul zecimal sunt echivalente. Gruparea miilor prin punct sau spațiu este recunoscută, și împreună cu zecimale după virgulă („2.940”, „2 940”, „2.940,00”). Minusul tipografic („−5”, „–5”) este minus. Un interval („7-10”) se citește ca primul număr, deci este greșit acolo unde se cere maximul. La sarcinile cu unitate cerută, o unitate **explicit incompatibilă**, scrisă imediat după număr (de exemplu „12 minute” când se cer ore), face valoarea greșită. Lista unităților incompatibile este fixată pe sarcină în `scripts/construieste_sarcini.py`. Un număr fără unitate sau cu unitatea corectă rămâne valid.
+   - **DA/NU:** contează primul cuvânt, format doar din litere („NU—sunt interziși” → NU).
    - **Text:** valoarea trebuie să fie exact una dintre variantele acceptate, fixate înainte de pilot (de exemplu „Mihai Ionescu” sau „Ionescu Mihai”).
 2. **Citarea** indică cel puțin o **linie-cheie** declarată în sarcină. O citare de tip interval (`[f.txt:L2-L5]`) este acceptată dacă intervalul conține linia-cheie. La Q05 este acceptată orice citare.
 
@@ -163,7 +163,9 @@ Orice altceva este **EȘEC**, inclusiv depășirea limitei de pași.
 ### 6.3 Sesiuni, reluare, integritate
 
 - Rulările se fac în sesiuni, cu reluare automată. Fiecare rulare terminată este adăugată în `data/rulari.jsonl` și nu se mai repetă.
-- La sfârșitul fiecărei sesiuni se verifică integritatea: numărul de rulări, ID-uri unice, câmpurile obligatorii, concordanța cu planul. SHA-256 al fișierului de date se scrie în `data/sesiuni.jsonl`.
+- **Integritatea** se verifică la începutul și la sfârșitul fiecărei sesiuni: câmpurile obligatorii; concordanța fiecărei înregistrări cu planul (faza, sarcina, seed-ul, modelul și ID-ul lui exact, blocul, repetiția); evaluarea refăcută cu oracolul; și secvența încercărilor pe fiecare ID, care poate fi doar: validă la prima încercare; invalidă la prima; invalidă apoi validă; invalidă de două ori.
+- **Punct de control.** La sfârșitul fiecărei sesiuni, SHA-256 și dimensiunea fișierului de date se scriu în `data/sesiuni.jsonl`. La reluare, partea deja consemnată trebuie să fie identică, octet cu octet. Înainte de analiză, fișierul trebuie să fie identic cu cel de la ultima sesiune închisă.
+- **Scriere întreruptă.** Dacă ultima linie a fișierului de date e incompletă (fără sfârșit de linie), ea este mutată la reluare într-un fișier `.fragment` și scoasă din date; rularea respectivă se reface. O linie coruptă în mijlocul fișierului oprește rularea.
 
 ### 6.4 Rulări invalide
 
@@ -191,15 +193,18 @@ Verdictul se stabilește în această ordine:
 1. IC este complet în (−10, +10) → **practic echivalente** (se menționează semnul dacă IC exclude 0);
 2. altfel, dacă limita inferioară a IC > 0 → **verificarea câștigă**;
 3. altfel, dacă limita superioară a IC < 0 → **modelul mai mare câștigă**;
-4. altfel → **neconcludent**; se raportează estimarea și câte sarcini ar fi fost necesare.
+4. altfel → **neconcludent**; se raportează estimarea și, orientativ, câte sarcini ar fi fost necesare: n ≈ 25 × (w / w*)², unde w este semi-lățimea IC observat, iar w* = max(|D|, 10 − |D|) este semi-lățimea care ar fi permis un verdict definit, presupunând că lățimea IC scade cu rădăcina numărului de sarcini.
+
+Dacă în vreo extragere bootstrap D este nedefinit (o celulă fără nicio observație), IC este nedefinit și verdictul este **neconcludent**.
 
 ### 7.3 Comparația principală: costul în timp
 
 **R = T(4B-H1) / T(9B-H0)**, cu IC calculat prin același bootstrap.
 
-- Dacă una dintre celule nu are nicio reușită, raportul este infinit sau nedefinit; un IC nedefinit înseamnă „neconcludent”.
-- R < 1 cu IC complet sub 1 → verificarea este mai ieftină pe reușită.
-- R > 1 cu IC complet peste 1 → modelul mai mare este mai ieftin.
+- O celulă observată fără nicio reușită are T infinit. Raportul folosește aceeași convenție în ambele sensuri: finit/infinit = 0, infinit/finit = infinit, infinit/infinit = nedefinit. O celulă fără observații face raportul nedefinit.
+- Dacă în vreo extragere bootstrap R este nedefinit, IC este nedefinit și verdictul este **neconcludent**; numărul de extrageri nedefinite se raportează. Percentilele nu se recalculează pe extragerile rămase.
+- R < 1 și IC complet sub 1 → verificarea este mai ieftină pe reușită.
+- R > 1 și IC complet peste 1 → modelul mai mare este mai ieftin.
 - Altfel → **neconcludent**.
 
 ### 7.4 Concluzia practică (regulă fixată dinainte)
@@ -223,7 +228,7 @@ Regulile sunt simetrice: același prag și aceeași procedură în ambele direc�
 
 ### 7.6 Analiza se rulează o singură dată
 
-`scripts/analiza.py` se scrie și se îngheață înainte de rulare. Se execută o singură dată, după verificarea finală a integrității. Se publică orice rezultat, inclusiv „nicio diferență”.
+`scripts/analiza.py` se scrie și se îngheață înainte de rulare. Se execută o singură dată, după verificarea finală a integrității și a punctului de control. Rezultatul se scrie atomic (fișier temporar, apoi redenumire). Dacă rezumatul lipsește după o întrerupere, el se reface din `rezultate.json`, fără a repeta analiza. Se publică orice rezultat, inclusiv „nicio diferență”.
 
 ## 8. Pilot
 
@@ -246,7 +251,7 @@ Regulile sunt simetrice: același prag și aceeași procedură în ambele direc�
 
 Experimentul nu are calendar: fiecare etapă se face când autorul are timp. Ordinea etapelor este fixă: protocol și cod → audit unic → pilot → corectură unică → înghețare → rulare → analiză → raport PDF IEAB v7.
 
-1. Un singur audit extern (ChatGPT/Codex), într-o singură rundă. Se corectează doar ce ar strica rezultatul.
+1. Un singur audit extern (ChatGPT/Codex), într-o singură rundă. Se corectează doar ce ar strica rezultatul. Auditul a fost făcut de Codex pe revizia `952e280`: au fost corectate cele două constatări blocante și, la decizia autorului, constatările importante și minore, cu excepția uneia (excluderea întregii rulări la o eroare apărută doar în H1), raportată ca limită în secțiunea 12.
 2. Fără infrastructură de securitate: înghețarea înseamnă tag Git + SHA-256.
 3. Cel mult 5 tipuri de documente: README, PROTOCOL, scripturi, date, rezultate.
 4. O singură corectură după pilot, înainte de tag. După tag nu se mai schimbă nimic.
@@ -267,7 +272,7 @@ scripts/
   ruleaza.py               rularea pe sesiuni, cu reluare
   verifica.py              SHA-256 la înghețare și integritatea datelor
   analiza.py               analiza (o singură dată) și rezumatul pilotului
-  test_oracol.py, test_cap_coada.py
+  test_oracol.py, test_analiza.py, test_cap_coada.py
   SHA256SUMS               creat la înghețare
 data/            sarcini/, sarcini.json, plan.json, plan_pilot.json,
                  rulari.jsonl, pilot_rulari.jsonl, sesiuni.jsonl
@@ -283,6 +288,7 @@ Discuția din chat nu intră în repo.
 - Se testează o singură îmbunătățire (verificarea pe dovezi), nu „ambalajul” în general.
 - Comparația dintre modele se face între blocuri diferite, iar comparația H0–H1 în aceeași rulare.
 - Intervalul de încredere pentru D va fi probabil de ±12–15 pp (estimare grosieră). Un verdict „neconcludent” este plauzibil și acceptat.
+- O eroare de infrastructură apărută doar în partea H1 a unei rulări (de exemplu la verificator), repetată și la reluare, exclude rularea întreagă, deci și rezultatul H0 deja obținut. Efectul unei astfel de excluderi asupra lui D este mic (aproximativ 0,3 pp pe rulare), dar poate depinde de model. De aceea, numărul rulărilor excluse se raportează separat pentru fiecare model.
 
 ## 13. Decizii confirmate de autor
 

@@ -42,7 +42,10 @@ def model_simulat(sarcini_pe_intrebare: dict, agent_h):
                     "tokeni_prompt": 100, "tokeni_completare": 10}
         if len(messages) == 1:  # incalzire
             return {"continut": '{"action":"finish","file":"","answer":"OK"}', "tokeni_prompt": 5, "tokeni_completare": 5}
-        s = sarcini_pe_intrebare[messages[1]["content"]]
+        candidati = sarcini_pe_intrebare[messages[1]["content"]]
+        # C04 si C05 au aceeasi intrebare: se alege sarcina dupa continutul fisierelor deja citite.
+        text_citit = " ".join(m["content"] for m in messages if m["role"] == "user")
+        s = max(candidati, key=lambda c: sum(linie in text_citit for linie in c["_linii"]))
         citite, lista = set(), None
         for m in messages:
             if m["role"] == "user" and m["content"].startswith("REZULTAT INSTRUMENT list_files"):
@@ -89,7 +92,13 @@ class TestCapCoada(unittest.TestCase):
             verifica = importlib.import_module("verifica")
             analiza = importlib.import_module("analiza")
             sarcini = json.loads((dest / "data" / "sarcini.json").read_text(encoding="utf-8"))["sarcini"]
-            apel = model_simulat({s["intrebare"]: s for s in sarcini}, agent_h)
+            pe_intrebare: dict = {}
+            for s in sarcini:
+                s["_linii"] = [l for f in s["fisiere"] for l in
+                               (dest / "data" / "sarcini" / s["id"] / f).read_text(encoding="utf-8").splitlines()]
+                pe_intrebare.setdefault(s["intrebare"], []).append(s)
+            self.assertEqual(len(pe_intrebare["".join(s["intrebare"] for s in sarcini if s["id"] == "C04")]), 2)
+            apel = model_simulat(pe_intrebare, agent_h)
             modele = lambda: ["qwen3-4b-instruct-2507", "qwen3.5-9b"]  # noqa: E731
             da = lambda _p: "da"  # noqa: E731
             out = io.StringIO()
@@ -130,7 +139,40 @@ class TestCapCoada(unittest.TestCase):
             # H1 a reparat raspunsuri gresite in simulare.
             self.assertGreater(rez["verificator"]["4B"]["reparate (esec->reusita)"], 0)
             sesiuni = verifica.citeste_rulari(dest / "data" / "sesiuni.jsonl")
-            self.assertTrue(all("sha256_rulari" in s for s in sesiuni))
+            self.assertTrue(all("sha256_rulari" in s and "octeti_rulari" in s for s in sesiuni))
+            # Simulatorul alege corect intre C04 (12 bucati -> DA) si C05 (10 bucati -> NU) pe traseul corect.
+            for r in inreg:
+                if r["stare"] == "VALIDA" and r["sarcina"] in ("C04", "C05") and r["rezultat"]["h1"]["raspuns"]:
+                    asteptat = "DA" if r["sarcina"] == "C04" else "NU"
+                    if "999" not in r["rezultat"]["h1"]["raspuns"]:
+                        self.assertIn(asteptat, r["rezultat"]["h1"]["raspuns"])
+            jurnal = dest / "data" / "rulari.jsonl"
+            original = jurnal.read_bytes()
+            # A10: un timp modificat dupa ultima sesiune este detectat.
+            jurnal.write_bytes(original.replace(b'"timp_s": ', b'"timp_s": 1', 1))
+            self.assertTrue(verifica.verifica_checkpoint("principal", exact=True))
+            self.assertTrue(verifica.verifica_checkpoint("principal", exact=False))
+            # A11: o ultima linie incompleta este mutata intr-un fragment, iar jurnalul ramane citibil.
+            jurnal.write_bytes(original + b'{"id_rulare":')
+            self.assertIsNotNone(verifica.repara_ultima_linie(jurnal))
+            self.assertEqual(jurnal.read_bytes(), original)
+            self.assertEqual(verifica.verifica_checkpoint("principal", exact=True), [])
+            # A09: o a doua incercare VALIDA dupa una VALIDA este respinsa de integritate.
+            prima = next(json.loads(l) for l in original.decode("utf-8").splitlines()
+                         if json.loads(l)["stare"] == "VALIDA" and json.loads(l)["incercare"] == 1)
+            prima["incercare"] = 2
+            jurnal.write_bytes(original + (json.dumps(prima, ensure_ascii=False) + "\n").encode("utf-8"))
+            ok2, probleme2, _ = verifica.integritate("principal")
+            self.assertFalse(ok2)
+            self.assertTrue(any("secventa" in x for x in probleme2))
+            # A09: un model_id diferit de plan este respins.
+            alta = dict(prima, incercare=1, model_id="alt-model")
+            linii = original.decode("utf-8").splitlines()
+            idx = next(i for i, l in enumerate(linii) if json.loads(l)["id_rulare"] == prima["id_rulare"])
+            linii[idx] = json.dumps(alta, ensure_ascii=False)
+            jurnal.write_text("\n".join(linii) + "\n", encoding="utf-8")
+            self.assertFalse(verifica.integritate("principal")[0])
+            jurnal.write_bytes(original)
         finally:
             sys.path.remove(str(tmp / "repo" / "scripts")) if str(tmp / "repo" / "scripts") in sys.path else None
             shutil.rmtree(tmp, ignore_errors=True)

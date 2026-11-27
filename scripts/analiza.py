@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
+import os
 import random
 import sys
 from pathlib import Path
@@ -63,29 +65,42 @@ def agrega_pe_sarcina(obs: list[dict]) -> dict:
     return ag
 
 
+INF, NAN = float("inf"), float("nan")
+
+
 def statistici(ag: dict, ids: list[str]) -> dict:
     tot = {c: [0, 0, 0.0] for c in CELULE}
     for sid in ids:
         for c in CELULE:
             for k in range(3):
                 tot[c][k] += ag[sid][c][k]
-    p = {c: (100.0 * tot[c][1] / tot[c][0]) if tot[c][0] else float("nan") for c in CELULE}
-    t = {c: (tot[c][2] / tot[c][1]) if tot[c][1] else float("inf") for c in CELULE}
+    # Celula fara observatii: p si T nedefinite (NaN). Celula observata fara reusite: T infinit (PROTOCOL 7.3).
+    p = {c: (100.0 * tot[c][1] / tot[c][0]) if tot[c][0] else NAN for c in CELULE}
+    t = {c: NAN if not tot[c][0] else (tot[c][2] / tot[c][1] if tot[c][1] else INF) for c in CELULE}
     return {"p": p, "T": t, "n": {c: tot[c][0] for c in CELULE}, "reusite": {c: tot[c][1] for c in CELULE}}
+
+
+def raport(a: float, b: float) -> float:
+    """a/b pe scala extinsa, aceeasi conventie in ambele sensuri: finit/inf = 0, inf/finit = inf,
+    inf/inf = nedefinit, orice celula neobservata = nedefinit."""
+    if a != a or b != b:
+        return NAN
+    if a == INF and b == INF:
+        return NAN
+    if b == INF:
+        return 0.0
+    if a == INF:
+        return INF
+    if b == 0:
+        return NAN if a == 0 else INF
+    return a / b
 
 
 def masuri(st: dict) -> dict:
     p, t = st["p"], st["T"]
-    D = p[("4B", "h1")] - p[("9B", "h0")]
-    a, b = t[("4B", "h1")], t[("9B", "h0")]
-    if b == float("inf"):          # 9B-H0 fara nicio reusita: raport nedefinit
-        R = float("nan")
-    elif b == 0:
-        R = float("nan")
-    else:
-        R = a / b                  # a = inf (4B-H1 fara reusite) -> R = inf
     return {
-        "D": D, "R": R,
+        "D": p[("4B", "h1")] - p[("9B", "h0")],
+        "R": raport(t[("4B", "h1")], t[("9B", "h0")]),
         "efect_verificare_4B": p[("4B", "h1")] - p[("4B", "h0")],
         "efect_verificare_9B": p[("9B", "h1")] - p[("9B", "h0")],
         "efect_model_H0": p[("9B", "h0")] - p[("4B", "h0")],
@@ -95,20 +110,21 @@ def masuri(st: dict) -> dict:
 
 
 def percentila(valori: list[float], q: float) -> float:
-    v = sorted(x for x in valori if x == x)     # fara NaN (esantioane cu raport nedefinit)
-    if not v:
-        return float("nan")
+    """Percentila cu interpolare liniara; valorile infinite sunt permise, NaN nu (vezi bootstrap)."""
+    v = sorted(valori)
     k = (len(v) - 1) * q
     i, f = int(k), k - int(k)
-    if i + 1 >= len(v):
+    if i + 1 >= len(v) or f == 0:
         return v[i]
     a, b = v[i], v[i + 1]
-    if a == float("inf") or b == float("inf"):
-        return float("inf") if f > 0 or a == float("inf") else a
+    if a == INF or b == INF:
+        return INF
     return a + (b - a) * f
 
 
 def bootstrap(ag: dict) -> dict:
+    """Pentru fiecare masura: IC 95% percentilic si numarul de extrageri nedefinite. Daca exista macar o
+    extragere nedefinita, IC este nedefinit (nu se recalculeaza percentilele pe extragerile ramase)."""
     rng = random.Random(SEED_BOOTSTRAP)
     ids = sorted(ag)
     acum: dict[str, list[float]] = {}
@@ -116,11 +132,32 @@ def bootstrap(ag: dict) -> dict:
         es = [rng.choice(ids) for _ in ids]
         for k, v in masuri(statistici(ag, es)).items():
             acum.setdefault(k, []).append(v)
-    return {k: [percentila(v, 0.025), percentila(v, 0.975)] for k, v in acum.items()}
+    out = {}
+    for k, v in acum.items():
+        nedef = sum(1 for x in v if x != x)
+        ic = [NAN, NAN] if nedef else [percentila(v, 0.025), percentila(v, 0.975)]
+        out[k] = {"ic": ic, "nedefinite": nedef}
+    return out
 
 
-def verdict_reusita(ic: list[float]) -> tuple[str, str]:
+def sarcini_necesare(D: float, ic: list[float], n_sarcini: int) -> int | None:
+    """Estimare orientativa (PROTOCOL 7.2): cate sarcini ar fi necesare ca IC sa aiba semi-latimea
+    w* = max(|D|, prag - |D|), presupunand ca latimea scade cu radacina numarului de sarcini."""
     lo, hi = ic
+    if D != D or lo != lo or hi != hi:
+        return None
+    w_obs = (hi - lo) / 2
+    w_tinta = max(abs(D), PRAG_PP - abs(D))
+    if w_tinta <= 0:
+        return None
+    return math.ceil(n_sarcini * (w_obs / w_tinta) ** 2)
+
+
+def verdict_reusita(D: float, b: dict) -> tuple[str, str]:
+    lo, hi = b["ic"]
+    if b["nedefinite"] or lo != lo or hi != hi:
+        return (f"neconcludent (D nedefinit in {b['nedefinite']} din {ITERATII} extrageri bootstrap)",
+                "Un IC definit pentru D cere observatii in toate celulele, in fiecare extragere.")
     if lo > -PRAG_PP and hi < PRAG_PP:
         semn = " (IC exclude 0: diferenta reala, dar sub pragul practic)" if lo > 0 or hi < 0 else ""
         v = "practic echivalente" + semn
@@ -136,18 +173,19 @@ def verdict_reusita(ic: list[float]) -> tuple[str, str]:
     return v, opus
 
 
-def verdict_timp(ic: list[float]) -> tuple[str, str]:
-    lo, hi = ic
-    if lo != lo or hi != hi:
-        v = "neconcludent (raport de timp nedefinit)"
-    elif hi < 1:
+def verdict_timp(R: float, b: dict) -> tuple[str, str]:
+    lo, hi = b["ic"]
+    if b["nedefinite"] or R != R or lo != lo or hi != hi:
+        return (f"neconcludent (raport de timp nedefinit in {b['nedefinite']} din {ITERATII} extrageri bootstrap)",
+                "Un IC definit pentru R cere reusite in cel putin una dintre cele doua celule, in fiecare extragere.")
+    if R < 1 and hi < 1:
         v = "verificarea este mai ieftina pe reusita"
-    elif lo > 1:
+    elif R > 1 and lo > 1:
         v = "modelul mai mare este mai ieftin pe reusita"
     else:
         v = "neconcludent"
-    opus = (f"Regula: 'verificarea mai ieftina' cere IC complet sub 1, 'modelul mai ieftin' IC complet peste 1; "
-            f"aici IC = [{lo:.2f}, {hi:.2f}].")
+    opus = (f"Regula: 'verificarea mai ieftina' cere R < 1 si IC complet sub 1; 'modelul mai ieftin' cere R > 1 si "
+            f"IC complet peste 1; aici R = {fmt(R, 2)}, IC = [{fmt(lo, 2)}, {fmt(hi, 2)}].")
     return v, opus
 
 
@@ -193,24 +231,80 @@ def pe_familii(obs: list[dict]) -> dict:
     return out
 
 
-def fmt(x: float, d: int = 1) -> str:
-    if x != x:
+def fmt(x, d: int = 1) -> str:
+    if isinstance(x, str):
+        return x
+    if x is None or x != x:
         return "nedefinit"
-    return "inf" if x == float("inf") else f"{x:.{d}f}"
+    return "infinit" if x == INF else f"{x:.{d}f}"
 
 
-def curat(x):
-    """Pentru JSON: NaN si inf devin null."""
-    if isinstance(x, float) and (x != x or x in (float("inf"), float("-inf"))):
-        return None
-    return round(x, 3) if isinstance(x, float) else x
+def jv(x):
+    """Valoare pentru JSON: NaN -> "nedefinit", inf -> "infinit", float -> rotunjit."""
+    if isinstance(x, float):
+        if x != x:
+            return "nedefinit"
+        if x == INF:
+            return "infinit"
+        return round(x, 3)
+    return x
+
+
+def excluse_pe_model(faza: str) -> dict:
+    plan = json.loads(verifica.cale_plan(faza).read_text(encoding="utf-8"))
+    st = verifica.stare_plan(faza)
+    out = {m: {"planificate": 0, "valide": 0, "invalide_definitiv": 0, "lipsa": 0} for m in ("4B", "9B")}
+    for b in plan["blocuri"]:
+        for r in b["rulari"]:
+            o = out[b["model"]]
+            o["planificate"] += 1
+            v = st[r["id"]]
+            o["valide" if v == "valida" else "invalide_definitiv" if v == "invalida_definitiv" else "lipsa"] += 1
+    return out
+
+
+def rezumat_din(rez: dict) -> str:
+    c, m, ic = rez["celule"], rez["masuri"], rez["ic95"]
+    linii = [f"# Rezultate{' (PARTIAL)' if rez['partial'] else ''}", "",
+             "| Celula | n | reusite | p (%) | T (s/reusita) |", "|---|---|---|---|---|"]
+    for nume, v in c.items():
+        linii.append(f"| {nume} | {v['n']} | {v['reusite']} | {fmt(v['p_procent'])} | {fmt(v['T_s_per_reusita'])} |")
+    linii += ["", f"D = p(4B-H1) - p(9B-H0) = {fmt(m['D'])} pp, IC95 [{fmt(ic['D'][0])}, {fmt(ic['D'][1])}]",
+              f"Verdict reusita: **{rez['verdict_reusita']}**", f"_{rez['ce_ar_fi_produs_alt_verdict_reusita']}_"]
+    if rez.get("sarcini_necesare_orientativ"):
+        linii.append(f"Estimare orientativa: circa {rez['sarcini_necesare_orientativ']} de sarcini pentru un verdict "
+                     f"definit (PROTOCOL 7.2).")
+    linii += ["", f"R = T(4B-H1) / T(9B-H0) = {fmt(m['R'], 2)}, IC95 [{fmt(ic['R'][0], 2)}, {fmt(ic['R'][1], 2)}]",
+              f"Verdict timp: **{rez['verdict_timp']}**", f"_{rez['ce_ar_fi_produs_alt_verdict_timp']}_", "",
+              f"**{rez['concluzie_practica']}**", "",
+              "Rulari excluse (invalide de doua ori) pe model: " +
+              ", ".join(f"{k}: {v['invalide_definitiv']} din {v['planificate']}" for k, v in rez["excluse_pe_model"].items()),
+              ""]
+    return "\n".join(linii)
+
+
+def scrie_atomic(cale, text: str) -> None:
+    tmp = cale.with_suffix(cale.suffix + ".tmp")
+    tmp.write_text(text, encoding="utf-8", newline="\n")
+    os.replace(tmp, cale)
 
 
 def principal(partial: bool) -> int:
     out_dir = BASE / "rezultate"
     out_json = out_dir / "rezultate.json"
+    out_md = out_dir / "rezumat.md"
     if out_json.exists():
-        print("OPRIT: analiza principala a fost deja rulata (rezultate/rezultate.json exista). Se ruleaza o singura data.")
+        if out_md.exists():
+            print("OPRIT: analiza principala a fost deja rulata (rezultate/rezultate.json exista). Se ruleaza o singura data.")
+            return 2
+        # Analiza a fost publicata, dar rezumatul lipseste (intrerupere): se reface doar rezumatul, fara bootstrap.
+        rez = json.loads(out_json.read_text(encoding="utf-8"))
+        scrie_atomic(out_md, rezumat_din(rez))
+        print("Rezumatul a fost refacut din rezultate.json (analiza nu a fost repetata).")
+        return 0
+    probleme_cp = verifica.verifica_checkpoint("principal", exact=True)
+    if probleme_cp:
+        print("OPRIT: jurnalul de rulari nu corespunde ultimei sesiuni inchise:\n  " + "\n  ".join(probleme_cp))
         return 2
     ok, probleme, numar = verifica.integritate("principal")
     if not ok:
@@ -224,39 +318,34 @@ def principal(partial: bool) -> int:
     ag = agrega_pe_sarcina(obs)
     st = statistici(ag, sorted(ag))
     m = masuri(st)
-    ic = bootstrap(ag)
-    vr, opus_r = verdict_reusita(ic["D"])
-    vt, opus_t = verdict_timp(ic["R"])
+    bs = bootstrap(ag)
+    vr, opus_r = verdict_reusita(m["D"], bs["D"])
+    vt, opus_t = verdict_timp(m["R"], bs["R"])
     total = sum(numar.values())
     rezultat = {
         "partial": bool(incomplet), "stare_plan": numar,
         "invalide_definitiv_procent": round(100.0 * numar["invalida_definitiv"] / total, 2),
         "afectat_de_infrastructura": numar["invalida_definitiv"] / total > 0.05,
-        "celule": {nume_celula(*c): {"n": st["n"][c], "reusite": st["reusite"][c], "p_procent": curat(st["p"][c]),
-                                     "T_s_per_reusita": None if st["T"][c] == float("inf") else round(st["T"][c], 1)}
-                   for c in CELULE},
-        "masuri": {k: curat(v) for k, v in m.items()},
-        "ic95": {k: [curat(a) for a in v] for k, v in ic.items()},
+        "excluse_pe_model": excluse_pe_model("principal"),
+        "celule": {nume_celula(*c): {"n": st["n"][c], "reusite": st["reusite"][c], "p_procent": jv(st["p"][c]),
+                                     "T_s_per_reusita": jv(st["T"][c])} for c in CELULE},
+        "masuri": {k: jv(v) for k, v in m.items()},
+        "ic95": {k: [jv(a) for a in v["ic"]] for k, v in bs.items()},
+        "extrageri_nedefinite": {k: v["nedefinite"] for k, v in bs.items()},
         "verdict_reusita": vr, "ce_ar_fi_produs_alt_verdict_reusita": opus_r,
         "verdict_timp": vt, "ce_ar_fi_produs_alt_verdict_timp": opus_t,
         "concluzie_practica": concluzie_practica(vr, vt),
+        "sarcini_necesare_orientativ": sarcini_necesare(m["D"], bs["D"]["ic"], len(ag)) if vr.startswith("neconcludent") else None,
         "pe_familii_procent": pe_familii(obs),
         "verificator": stat_verificator(obs),
         "parametri": {"iteratii": ITERATII, "seed_bootstrap": SEED_BOOTSTRAP, "prag_pp": PRAG_PP,
                       "unitate_reesantionare": "sarcina"},
     }
     out_dir.mkdir(exist_ok=True)
-    out_json.write_text(json.dumps(rezultat, ensure_ascii=False, indent=1, allow_nan=False) + "\n", encoding="utf-8", newline="\n")
-    linii = [f"# Rezultate{' (PARTIAL)' if incomplet else ''}", "",
-             "| Celula | n | reusite | p (%) | T (s/reusita) |", "|---|---|---|---|---|"]
-    for c in CELULE:
-        linii.append(f"| {nume_celula(*c)} | {st['n'][c]} | {st['reusite'][c]} | {fmt(st['p'][c])} | {fmt(st['T'][c])} |")
-    linii += ["", f"D = p(4B-H1) - p(9B-H0) = {fmt(m['D'])} pp, IC95 [{fmt(ic['D'][0])}, {fmt(ic['D'][1])}]",
-              f"Verdict reusita: **{vr}**", f"_{opus_r}_", "",
-              f"R = T(4B-H1) / T(9B-H0) = {fmt(m['R'], 2)}, IC95 [{fmt(ic['R'][0], 2)}, {fmt(ic['R'][1], 2)}]",
-              f"Verdict timp: **{vt}**", f"_{opus_t}_", "", f"**{concluzie_practica(vr, vt)}**", ""]
-    (out_dir / "rezumat.md").write_text("\n".join(linii), encoding="utf-8", newline="\n")
-    print("\n".join(linii))
+    scrie_atomic(out_json, json.dumps(rezultat, ensure_ascii=False, indent=1, allow_nan=False) + "\n")
+    text = rezumat_din(rezultat)
+    scrie_atomic(out_md, text)
+    print(text)
     return 0
 
 

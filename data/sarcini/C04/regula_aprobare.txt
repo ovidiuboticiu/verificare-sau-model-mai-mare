@@ -1,1 +1,2 @@
 Comenzile de peste 10 bucăți necesită aprobarea managerului.
+Comenzile de cel mult 10 bucăți nu necesită aprobare.

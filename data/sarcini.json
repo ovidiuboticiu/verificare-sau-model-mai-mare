@@ -11,6 +11,7 @@
     "mihai ionescu",
     "ionescu mihai"
    ],
+   "unitati_interzise": null,
    "linii_cheie": [
     [
      "responsabili.txt",
@@ -33,6 +34,7 @@
     "turda",
     "depozitul turda"
    ],
+   "unitati_interzise": null,
    "linii_cheie": [
     [
      "depozite.txt",
@@ -56,6 +58,7 @@
     "versiunea 5.2.1",
     "v5.2.1"
    ],
+   "unitati_interzise": null,
    "linii_cheie": [
     [
      "pachete.txt",
@@ -74,6 +77,12 @@
    "tip": "numar",
    "raspuns": "30",
    "variante": null,
+   "unitati_interzise": [
+    "luni",
+    "saptamani",
+    "ani",
+    "ore"
+   ],
    "linii_cheie": [
     [
      "politica_v2.txt",
@@ -96,6 +105,7 @@
     "eu-central",
     "regiunea eu-central"
    ],
+   "unitati_interzise": null,
    "linii_cheie": [
     [
      "servere.txt",
@@ -115,6 +125,7 @@
    "tip": "numar",
    "raspuns": "3",
    "variante": null,
+   "unitati_interzise": null,
    "linii_cheie": [
     [
      "etaje.txt",
@@ -134,6 +145,7 @@
    "tip": "numar",
    "raspuns": "7016",
    "variante": null,
+   "unitati_interzise": null,
    "linii_cheie": [
     [
      "paleta.txt",
@@ -152,6 +164,7 @@
    "tip": "numar",
    "raspuns": "4310",
    "variante": null,
+   "unitati_interzise": null,
    "linii_cheie": [
     [
      "profile.txt",
@@ -170,6 +183,10 @@
    "tip": "numar",
    "raspuns": "72",
    "variante": null,
+   "unitati_interzise": [
+    "bani",
+    "eur"
+   ],
    "linii_cheie": [
     [
      "preturi.txt",
@@ -192,6 +209,7 @@
    "tip": "numar",
    "raspuns": "8",
    "variante": null,
+   "unitati_interzise": null,
    "linii_cheie": [
     [
      "parchet.txt",
@@ -226,6 +244,7 @@
    "tip": "numar",
    "raspuns": "2940",
    "variante": null,
+   "unitati_interzise": null,
    "linii_cheie": [
     [
      "facturi.txt",
@@ -264,10 +283,15 @@
    "tip": "da_nu",
    "raspuns": "DA",
    "variante": null,
+   "unitati_interzise": null,
    "linii_cheie": [
     [
      "regula_aprobare.txt",
      1
+    ],
+    [
+     "regula_aprobare.txt",
+     2
     ],
     [
      "comanda.txt",
@@ -286,10 +310,15 @@
    "tip": "da_nu",
    "raspuns": "NU",
    "variante": null,
+   "unitati_interzise": null,
    "linii_cheie": [
     [
      "regula_aprobare.txt",
      1
+    ],
+    [
+     "regula_aprobare.txt",
+     2
     ],
     [
      "comanda.txt",
@@ -308,6 +337,11 @@
    "tip": "numar",
    "raspuns": "13",
    "variante": null,
+   "unitati_interzise": [
+    "grade f",
+    "°f",
+    "kelvin"
+   ],
    "linii_cheie": [
     [
      "temperaturi.txt",
@@ -346,6 +380,7 @@
    "tip": "numar",
    "raspuns": "242",
    "variante": null,
+   "unitati_interzise": null,
    "linii_cheie": [
     [
      "pret.txt",
@@ -372,6 +407,14 @@
    "tip": "numar",
    "raspuns": "6",
    "variante": null,
+   "unitati_interzise": [
+    "ml",
+    "mililitri",
+    "m2",
+    "m²",
+    "metri",
+    "kg"
+   ],
    "linii_cheie": [
     [
      "camera.txt",
@@ -406,6 +449,11 @@
    "tip": "numar",
    "raspuns": "12",
    "variante": null,
+   "unitati_interzise": [
+    "min",
+    "sec",
+    "zile"
+   ],
    "linii_cheie": [
     [
      "montaj.txt",
@@ -428,6 +476,11 @@
    "tip": "numar",
    "raspuns": "24",
    "variante": null,
+   "unitati_interzise": [
+    "ani",
+    "zile",
+    "saptamani"
+   ],
    "linii_cheie": [
     [
      "manual_convector.txt",
@@ -445,6 +498,11 @@
    "tip": "numar",
    "raspuns": "10",
    "variante": null,
+   "unitati_interzise": [
+    "ore",
+    "saptamani",
+    "luni"
+   ],
    "linii_cheie": [
     [
      "livrare.txt",
@@ -458,16 +516,18 @@
   {
    "id": "Q03",
    "familie": "Q",
-   "intrebare": "La ce oră se închide sala, conform regulamentului în vigoare, cu anexele lui?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT.\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
+   "intrebare": "La ce oră se închide sala într-o zi de lucru din noiembrie 2026, conform regulamentului și anexelor lui?\nDacă informația nu apare în fișiere, scrie RASPUNS: NECUNOSCUT.\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]",
    "tip": "text",
    "raspuns": "20:00",
    "variante": [
     "20:00",
     "20.00",
     "ora 20:00",
+    "ora 20.00",
     "ora 20",
     "20"
    ],
+   "unitati_interzise": null,
    "linii_cheie": [
     [
      "anexa_1.txt",
@@ -486,6 +546,7 @@
    "tip": "da_nu",
    "raspuns": "NU",
    "variante": null,
+   "unitati_interzise": null,
    "linii_cheie": [
     [
      "regulament_parc.txt",
@@ -505,6 +566,7 @@
    "variante": [
     "necunoscut"
    ],
+   "unitati_interzise": null,
    "linii_cheie": null,
    "fisiere": [
     "fisa_tehnica.txt"
@@ -517,6 +579,11 @@
    "tip": "numar",
    "raspuns": "5",
    "variante": null,
+   "unitati_interzise": [
+    "°f",
+    "grade f",
+    "kelvin"
+   ],
    "linii_cheie": [
     [
      "manual_dezumidificator.txt",
@@ -534,6 +601,11 @@
    "tip": "numar",
    "raspuns": "5",
    "variante": null,
+   "unitati_interzise": [
+    "ore",
+    "saptamani",
+    "luni"
+   ],
    "linii_cheie": [
     [
      "contract.txt",
@@ -551,6 +623,7 @@
    "tip": "da_nu",
    "raspuns": "NU",
    "variante": null,
+   "unitati_interzise": null,
    "linii_cheie": [
     [
      "conditii_comanda.txt",

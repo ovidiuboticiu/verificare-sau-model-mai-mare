@@ -6,6 +6,7 @@ functia execute() din v0.1; diferentele sunt doar cele din PROTOCOL 3 (puncte 1-
 """
 from __future__ import annotations
 
+import http.client
 import json
 import re
 import time
@@ -68,15 +69,22 @@ def apel_lmstudio(messages: list[dict], model_id: str, seed: int, schema: dict) 
     data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     req = urllib.request.Request(f"{API}/chat/completions", data=data,
                                  headers={"Content-Type": "application/json"})
+    t0 = time.monotonic()
     try:
         with urllib.request.urlopen(req, timeout=TIMEOUT_APEL_S) as reply:
-            raspuns = json.loads(reply.read().decode("utf-8"))
+            corp = reply.read()
+        raspuns = json.loads(corp.decode("utf-8"))   # anvelopa HTTP; JSON-ul modelului se verifica separat
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        raise EroareInfrastructura(f"raspuns HTTP necitibil: {exc}") from exc
     except urllib.error.HTTPError as exc:
         if exc.code >= 500:
             raise EroareInfrastructura(f"HTTP {exc.code}") from exc
         raise EroareInfrastructura(f"HTTP {exc.code}: {exc.read(300).decode('utf-8', 'replace')}") from exc
-    except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as exc:
+    except (urllib.error.URLError, TimeoutError, ConnectionError, OSError, http.client.HTTPException) as exc:
         raise EroareInfrastructura(f"retea/timeout: {exc}") from exc
+    durata = time.monotonic() - t0
+    if durata > TIMEOUT_APEL_S:                                                                # [MOD-6]
+        raise EroareInfrastructura(f"apel de {durata:.0f} s, peste limita de {TIMEOUT_APEL_S} s")
     try:
         mesaj = raspuns["choices"][0]["message"]
     except (KeyError, IndexError, TypeError) as exc:
