@@ -1,6 +1,6 @@
 # Protocol — Experimentul 2: verificarea formatului prin cod
 
-Stare: **pilotat**; corectura unică aplicată (secțiunea 9.5); urmează mini-pilotul. Auditul unic Codex a fost făcut pe commitul `bc7ba45` (secțiunea 11). Se îngheață prin tagul Git `v2.0-inghetat`, după pilot și corectura unică. Istoricul modificărilor se vede în Git.
+Stare: **înghețat** (tag Git `v2.0-inghetat`), după pilot, corectura unică și mini-pilot (secțiunea 9.5); urmează rularea principală. Auditul unic Codex a fost făcut pe commitul `bc7ba45` (secțiunea 11). Se îngheață prin tagul Git `v2.0-inghetat`, după pilot și corectura unică. Istoricul modificărilor se vede în Git.
 Repo: `ovidiuboticiu/verificare-sau-model-mai-mare` (privat până la finalul ambelor experimente, apoi public). Experimentul 1 rămâne la rădăcina repo-ului, înghețat (`v1.0-inghetat`) și neatins.
 Cercetare independentă, realizată cu AI, nu de AI: autorul pune întrebarea, ia deciziile și rulează experimentul; Claude construiește protocolul, codul, analiza și raportul; Codex face auditul unic.
 
@@ -279,6 +279,12 @@ Pe scurt (H0, din 25): 4B 13 reușite, 9B 10; 4B a omis marcajul „RASPUNS:” 
 **Defectul găsit.** Toate copierile literale ale substituentului au fost la 4B, în răspunsuri de abținere: `RASPUNS: NECUNOSCUT [fisa_tehnica.txt:Ln]` (Q05), `NECUNOSCUT [depozite.txt:Ln]` (F02), plus reîncercarea HV de la C02; 9 încercări în total, toate respinse de poarta de citare („Ln” nu este un număr de linie). Cele două rulări 4B ajunse la limita de pași se explică integral prin acest defect, iar sarcina de abținere Q05 devenea practic imposibilă pentru 4B. În răspunsurile cu valoare, niciun model nu a copiat „Ln”. În experimentul 1, unde exemplul de abținere avea linia concretă `[fisier.txt:L1]`, din 66 de răspunsuri finale „NECUNOSCUT” niciunul nu a copiat literal exemplul. A treia rulare la limita de pași (9B, C01) a avut o citare combinată invalidă (`[cos.txt:L1-L2, preturi.txt:L1]`), o greșeală a modelului, nu a textului; nu s-a corectat.
 
 **Corectura unică (aprobată de autor):** în rândul de abținere al sufixului, `[fisier.txt:Ln]` → `[fisier.txt:L1]`. Prima linie a sufixului și mesajul HF rămân neschimbate. Exemplul păstrează forma completă (regula „exemplele respectă exact formatul cerut” este verificată automat). Corectura atinge un text văzut de model, deci urmează mini-pilotul din secțiunea 9.4, cu pragul fixat dinainte; dacă pragul este atins, autorul alege între textul pilotat și textul corectat. Nu există a doua corectură.
+
+**Mini-pilotul** (50 de rulări, 27 noiembrie 2026, 20:14–20:49 UTC, cu sufixul corectat): 50 de rulări valide, fără erori de infrastructură și fără raționament; verdictele oracolului au fost verificate de mână. Comparația cu pilotul a fost evaluabilă (ambele faze complete și integre) și **nu a atins pragul** de 5 din 25 la niciun contor (cea mai mare diferență: abținerile 4B, de la 0 la 3). Conform secțiunii 9.4, se îngheață textul corectat. Raportul: `experiment-2/rezultate/minipilot/minipilot.md`; datele: `experiment-2/data/minipilot_rulari.jsonl`.
+
+- Defectul a dispărut: nicio copiere literală a exemplului (nici „Ln”, nici „fisier.txt”); limita de pași la 4B a scăzut de la 2 la 0, iar sarcina de abținere Q05 a fost rezolvată de ambele modele.
+- Cele 3 rulări 9B ajunse la limita de pași au avut citări combinate invalide (`[camera.txt:L1-L2, parchet.txt:L1-L3]`, `[facturi.txt:L1-L3,L5]`, `[clienti.txt:L2; depozite.txt:L1]`), aceeași greșeală a modelului ca în pilot, nu un defect de text.
+- Abținerile 4B au crescut de la 0 la 3 (sub prag). Nu se poate spune, cu o repetiție și seed-uri diferite, dacă exemplul concret „L1” a contribuit; se raportează ca observație și se urmărește în analiza descriptivă.
 
 Observație fără corectură: cu sufixul nou, omisiunea marcajului la 4B a scăzut de la 35/75 (experimentul 1) la 1/23 în pilot; HF are deci puțin de reparat. Situația a fost anunțată dinainte (secțiunea 6.2) și nu justifică nicio schimbare.
 
