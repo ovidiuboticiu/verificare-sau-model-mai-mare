@@ -56,7 +56,7 @@ Baza este `agent.py` v0.1, copiat **fără nicio modificare** în `scripts/agent
 Singurele modificări sunt tehnice și se aplică identic tuturor condițiilor:
 
 1. folderul de date este cel al sarcinii;
-2. eșantionarea recomandată de Qwen pentru modul fără raționament, trimisă explicit la fiecare apel, ca să nu depindă de setările din interfața LM Studio: `temperature 0.7`, `top_p 0.8`, `top_k 20`, `min_p 0`, `repeat_penalty 1.0` (de confirmat, secțiunea 13);
+2. eșantionarea recomandată de Qwen pentru modul fără raționament, trimisă explicit la fiecare apel, ca să nu depindă de setările din interfața LM Studio: `temperature 0.7`, `top_p 0.8`, `top_k 20`, `min_p 0`, `repeat_penalty 1.0`;
 3. un `seed` transmis la fiecare apel (secțiunea 6.2);
 4. se înregistrează timpul fiecărui apel și tokenii raportați de LM Studio;
 5. dacă apare raționament (`reasoning_content` nevid sau `<think>` în conținut), rularea este **INVALIDĂ**;
@@ -152,7 +152,7 @@ Orice altceva este **EȘEC**, inclusiv depășirea limitei de pași.
 - LM Studio 0.4.25, neactualizat pe durata experimentului; API la `http://127.0.0.1:1234/v1`.
 - Runtime GGUF: **CPU llama.cpp (Windows) v2.41.0**, cu actualizarea automată oprită, **CPU Threads = 4** pentru ambele modele. Runtime-ul se schimbă doar dacă pilotul arată că `qwen3.5-9b` nu funcționează corect cu el. Schimbarea se face o singură dată, în cadrul corecturii unice, înainte de înghețare.
 - Un singur model încărcat odată, cu context 8192 și aceleași setări de încărcare pentru ambele modele.
-- **Raționamentul („Enable Thinking”) este oprit la ambele modele** (de confirmat, secțiunea 13). Se verifică manual la începutul fiecărei sesiuni și automat la fiecare apel.
+- **Raționamentul („Enable Thinking”) este oprit la ambele modele**. Se verifică manual la începutul fiecărei sesiuni și automat la fiecare apel.
 - La începutul fiecărei sesiuni se înregistrează versiunea LM Studio, runtime-ul GGUF și versiunea lui, numărul de fire CPU, răspunsul `/api/v0/models` (fișier, cuantizare, context) și sistemul de operare.
 
 ### 6.2 Ordine, seed-uri, blocuri
