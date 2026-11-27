@@ -1,0 +1,326 @@
+{
+ "faza": "pilot",
+ "seed_plan": 20261127,
+ "modele": {
+  "4B": "qwen3-4b-instruct-2507",
+  "9B": "qwen3.5-9b"
+ },
+ "blocuri": [
+  {
+   "bloc": 1,
+   "model": "4B",
+   "model_id": "qwen3-4b-instruct-2507",
+   "repetitie": 1,
+   "rulari": [
+    {
+     "id": "pilot-B1-4B-C03-R1",
+     "sarcina": "C03",
+     "seed": 445510000,
+     "ordine": "FV"
+    },
+    {
+     "id": "pilot-B1-4B-Q03-R1",
+     "sarcina": "Q03",
+     "seed": 1060470000,
+     "ordine": "FV"
+    },
+    {
+     "id": "pilot-B1-4B-Q05-R1",
+     "sarcina": "Q05",
+     "seed": 1684640000,
+     "ordine": "FV"
+    },
+    {
+     "id": "pilot-B1-4B-C08-R1",
+     "sarcina": "C08",
+     "seed": 343460000,
+     "ordine": "FV"
+    },
+    {
+     "id": "pilot-B1-4B-F02-R1",
+     "sarcina": "F02",
+     "seed": 1277810000,
+     "ordine": "VF"
+    },
+    {
+     "id": "pilot-B1-4B-C09-R1",
+     "sarcina": "C09",
+     "seed": 426200000,
+     "ordine": "VF"
+    },
+    {
+     "id": "pilot-B1-4B-C05-R1",
+     "sarcina": "C05",
+     "seed": 362570000,
+     "ordine": "FV"
+    },
+    {
+     "id": "pilot-B1-4B-Q01-R1",
+     "sarcina": "Q01",
+     "seed": 1371710000,
+     "ordine": "VF"
+    },
+    {
+     "id": "pilot-B1-4B-F07-R1",
+     "sarcina": "F07",
+     "seed": 1077890000,
+     "ordine": "VF"
+    },
+    {
+     "id": "pilot-B1-4B-F08-R1",
+     "sarcina": "F08",
+     "seed": 1025410000,
+     "ordine": "FV"
+    },
+    {
+     "id": "pilot-B1-4B-Q08-R1",
+     "sarcina": "Q08",
+     "seed": 57600000,
+     "ordine": "FV"
+    },
+    {
+     "id": "pilot-B1-4B-C04-R1",
+     "sarcina": "C04",
+     "seed": 1244260000,
+     "ordine": "FV"
+    },
+    {
+     "id": "pilot-B1-4B-F06-R1",
+     "sarcina": "F06",
+     "seed": 23370000,
+     "ordine": "FV"
+    },
+    {
+     "id": "pilot-B1-4B-Q07-R1",
+     "sarcina": "Q07",
+     "seed": 740740000,
+     "ordine": "VF"
+    },
+    {
+     "id": "pilot-B1-4B-F04-R1",
+     "sarcina": "F04",
+     "seed": 387570000,
+     "ordine": "FV"
+    },
+    {
+     "id": "pilot-B1-4B-C02-R1",
+     "sarcina": "C02",
+     "seed": 1736340000,
+     "ordine": "VF"
+    },
+    {
+     "id": "pilot-B1-4B-C06-R1",
+     "sarcina": "C06",
+     "seed": 453390000,
+     "ordine": "FV"
+    },
+    {
+     "id": "pilot-B1-4B-C07-R1",
+     "sarcina": "C07",
+     "seed": 624320000,
+     "ordine": "VF"
+    },
+    {
+     "id": "pilot-B1-4B-Q06-R1",
+     "sarcina": "Q06",
+     "seed": 1858690000,
+     "ordine": "FV"
+    },
+    {
+     "id": "pilot-B1-4B-F05-R1",
+     "sarcina": "F05",
+     "seed": 648570000,
+     "ordine": "FV"
+    },
+    {
+     "id": "pilot-B1-4B-Q04-R1",
+     "sarcina": "Q04",
+     "seed": 1340870000,
+     "ordine": "VF"
+    },
+    {
+     "id": "pilot-B1-4B-C01-R1",
+     "sarcina": "C01",
+     "seed": 993820000,
+     "ordine": "VF"
+    },
+    {
+     "id": "pilot-B1-4B-F01-R1",
+     "sarcina": "F01",
+     "seed": 700510000,
+     "ordine": "VF"
+    },
+    {
+     "id": "pilot-B1-4B-Q02-R1",
+     "sarcina": "Q02",
+     "seed": 1240310000,
+     "ordine": "VF"
+    },
+    {
+     "id": "pilot-B1-4B-F03-R1",
+     "sarcina": "F03",
+     "seed": 1606700000,
+     "ordine": "VF"
+    }
+   ]
+  },
+  {
+   "bloc": 2,
+   "model": "9B",
+   "model_id": "qwen3.5-9b",
+   "repetitie": 1,
+   "rulari": [
+    {
+     "id": "pilot-B2-9B-F07-R1",
+     "sarcina": "F07",
+     "seed": 1077890000,
+     "ordine": "VF"
+    },
+    {
+     "id": "pilot-B2-9B-F01-R1",
+     "sarcina": "F01",
+     "seed": 700510000,
+     "ordine": "VF"
+    },
+    {
+     "id": "pilot-B2-9B-F06-R1",
+     "sarcina": "F06",
+     "seed": 23370000,
+     "ordine": "FV"
+    },
+    {
+     "id": "pilot-B2-9B-Q04-R1",
+     "sarcina": "Q04",
+     "seed": 1340870000,
+     "ordine": "VF"
+    },
+    {
+     "id": "pilot-B2-9B-Q07-R1",
+     "sarcina": "Q07",
+     "seed": 740740000,
+     "ordine": "VF"
+    },
+    {
+     "id": "pilot-B2-9B-F03-R1",
+     "sarcina": "F03",
+     "seed": 1606700000,
+     "ordine": "VF"
+    },
+    {
+     "id": "pilot-B2-9B-C07-R1",
+     "sarcina": "C07",
+     "seed": 624320000,
+     "ordine": "VF"
+    },
+    {
+     "id": "pilot-B2-9B-C04-R1",
+     "sarcina": "C04",
+     "seed": 1244260000,
+     "ordine": "FV"
+    },
+    {
+     "id": "pilot-B2-9B-C02-R1",
+     "sarcina": "C02",
+     "seed": 1736340000,
+     "ordine": "VF"
+    },
+    {
+     "id": "pilot-B2-9B-Q08-R1",
+     "sarcina": "Q08",
+     "seed": 57600000,
+     "ordine": "FV"
+    },
+    {
+     "id": "pilot-B2-9B-C03-R1",
+     "sarcina": "C03",
+     "seed": 445510000,
+     "ordine": "FV"
+    },
+    {
+     "id": "pilot-B2-9B-F02-R1",
+     "sarcina": "F02",
+     "seed": 1277810000,
+     "ordine": "VF"
+    },
+    {
+     "id": "pilot-B2-9B-F05-R1",
+     "sarcina": "F05",
+     "seed": 648570000,
+     "ordine": "FV"
+    },
+    {
+     "id": "pilot-B2-9B-Q06-R1",
+     "sarcina": "Q06",
+     "seed": 1858690000,
+     "ordine": "FV"
+    },
+    {
+     "id": "pilot-B2-9B-C01-R1",
+     "sarcina": "C01",
+     "seed": 993820000,
+     "ordine": "VF"
+    },
+    {
+     "id": "pilot-B2-9B-Q05-R1",
+     "sarcina": "Q05",
+     "seed": 1684640000,
+     "ordine": "FV"
+    },
+    {
+     "id": "pilot-B2-9B-Q01-R1",
+     "sarcina": "Q01",
+     "seed": 1371710000,
+     "ordine": "VF"
+    },
+    {
+     "id": "pilot-B2-9B-Q02-R1",
+     "sarcina": "Q02",
+     "seed": 1240310000,
+     "ordine": "VF"
+    },
+    {
+     "id": "pilot-B2-9B-C09-R1",
+     "sarcina": "C09",
+     "seed": 426200000,
+     "ordine": "VF"
+    },
+    {
+     "id": "pilot-B2-9B-F04-R1",
+     "sarcina": "F04",
+     "seed": 387570000,
+     "ordine": "FV"
+    },
+    {
+     "id": "pilot-B2-9B-C06-R1",
+     "sarcina": "C06",
+     "seed": 453390000,
+     "ordine": "FV"
+    },
+    {
+     "id": "pilot-B2-9B-C08-R1",
+     "sarcina": "C08",
+     "seed": 343460000,
+     "ordine": "FV"
+    },
+    {
+     "id": "pilot-B2-9B-C05-R1",
+     "sarcina": "C05",
+     "seed": 362570000,
+     "ordine": "FV"
+    },
+    {
+     "id": "pilot-B2-9B-F08-R1",
+     "sarcina": "F08",
+     "seed": 1025410000,
+     "ordine": "FV"
+    },
+    {
+     "id": "pilot-B2-9B-Q03-R1",
+     "sarcina": "Q03",
+     "seed": 1060470000,
+     "ordine": "FV"
+    }
+   ]
+  }
+ ]
+}

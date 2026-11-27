@@ -1,0 +1,326 @@
+{
+ "faza": "minipilot",
+ "seed_plan": 20261127,
+ "modele": {
+  "4B": "qwen3-4b-instruct-2507",
+  "9B": "qwen3.5-9b"
+ },
+ "blocuri": [
+  {
+   "bloc": 1,
+   "model": "4B",
+   "model_id": "qwen3-4b-instruct-2507",
+   "repetitie": 1,
+   "rulari": [
+    {
+     "id": "minipilot-B1-4B-C05-R1",
+     "sarcina": "C05",
+     "seed": 1779460000,
+     "ordine": "VF"
+    },
+    {
+     "id": "minipilot-B1-4B-F06-R1",
+     "sarcina": "F06",
+     "seed": 442630000,
+     "ordine": "FV"
+    },
+    {
+     "id": "minipilot-B1-4B-F02-R1",
+     "sarcina": "F02",
+     "seed": 905350000,
+     "ordine": "FV"
+    },
+    {
+     "id": "minipilot-B1-4B-Q06-R1",
+     "sarcina": "Q06",
+     "seed": 1142220000,
+     "ordine": "VF"
+    },
+    {
+     "id": "minipilot-B1-4B-Q05-R1",
+     "sarcina": "Q05",
+     "seed": 1288720000,
+     "ordine": "FV"
+    },
+    {
+     "id": "minipilot-B1-4B-C04-R1",
+     "sarcina": "C04",
+     "seed": 553550000,
+     "ordine": "VF"
+    },
+    {
+     "id": "minipilot-B1-4B-Q07-R1",
+     "sarcina": "Q07",
+     "seed": 444960000,
+     "ordine": "FV"
+    },
+    {
+     "id": "minipilot-B1-4B-Q02-R1",
+     "sarcina": "Q02",
+     "seed": 571460000,
+     "ordine": "FV"
+    },
+    {
+     "id": "minipilot-B1-4B-Q01-R1",
+     "sarcina": "Q01",
+     "seed": 921730000,
+     "ordine": "FV"
+    },
+    {
+     "id": "minipilot-B1-4B-C08-R1",
+     "sarcina": "C08",
+     "seed": 226900000,
+     "ordine": "VF"
+    },
+    {
+     "id": "minipilot-B1-4B-F03-R1",
+     "sarcina": "F03",
+     "seed": 1284750000,
+     "ordine": "FV"
+    },
+    {
+     "id": "minipilot-B1-4B-F08-R1",
+     "sarcina": "F08",
+     "seed": 1326260000,
+     "ordine": "FV"
+    },
+    {
+     "id": "minipilot-B1-4B-Q04-R1",
+     "sarcina": "Q04",
+     "seed": 943010000,
+     "ordine": "VF"
+    },
+    {
+     "id": "minipilot-B1-4B-F01-R1",
+     "sarcina": "F01",
+     "seed": 1694470000,
+     "ordine": "FV"
+    },
+    {
+     "id": "minipilot-B1-4B-F05-R1",
+     "sarcina": "F05",
+     "seed": 1497270000,
+     "ordine": "FV"
+    },
+    {
+     "id": "minipilot-B1-4B-C06-R1",
+     "sarcina": "C06",
+     "seed": 867820000,
+     "ordine": "FV"
+    },
+    {
+     "id": "minipilot-B1-4B-C07-R1",
+     "sarcina": "C07",
+     "seed": 1451550000,
+     "ordine": "VF"
+    },
+    {
+     "id": "minipilot-B1-4B-C03-R1",
+     "sarcina": "C03",
+     "seed": 238960000,
+     "ordine": "VF"
+    },
+    {
+     "id": "minipilot-B1-4B-Q03-R1",
+     "sarcina": "Q03",
+     "seed": 1262690000,
+     "ordine": "FV"
+    },
+    {
+     "id": "minipilot-B1-4B-F07-R1",
+     "sarcina": "F07",
+     "seed": 1322400000,
+     "ordine": "VF"
+    },
+    {
+     "id": "minipilot-B1-4B-F04-R1",
+     "sarcina": "F04",
+     "seed": 1566190000,
+     "ordine": "VF"
+    },
+    {
+     "id": "minipilot-B1-4B-C02-R1",
+     "sarcina": "C02",
+     "seed": 300070000,
+     "ordine": "FV"
+    },
+    {
+     "id": "minipilot-B1-4B-C09-R1",
+     "sarcina": "C09",
+     "seed": 1046070000,
+     "ordine": "VF"
+    },
+    {
+     "id": "minipilot-B1-4B-C01-R1",
+     "sarcina": "C01",
+     "seed": 355530000,
+     "ordine": "VF"
+    },
+    {
+     "id": "minipilot-B1-4B-Q08-R1",
+     "sarcina": "Q08",
+     "seed": 1698340000,
+     "ordine": "VF"
+    }
+   ]
+  },
+  {
+   "bloc": 2,
+   "model": "9B",
+   "model_id": "qwen3.5-9b",
+   "repetitie": 1,
+   "rulari": [
+    {
+     "id": "minipilot-B2-9B-C02-R1",
+     "sarcina": "C02",
+     "seed": 300070000,
+     "ordine": "FV"
+    },
+    {
+     "id": "minipilot-B2-9B-F08-R1",
+     "sarcina": "F08",
+     "seed": 1326260000,
+     "ordine": "FV"
+    },
+    {
+     "id": "minipilot-B2-9B-F06-R1",
+     "sarcina": "F06",
+     "seed": 442630000,
+     "ordine": "FV"
+    },
+    {
+     "id": "minipilot-B2-9B-C07-R1",
+     "sarcina": "C07",
+     "seed": 1451550000,
+     "ordine": "VF"
+    },
+    {
+     "id": "minipilot-B2-9B-C09-R1",
+     "sarcina": "C09",
+     "seed": 1046070000,
+     "ordine": "VF"
+    },
+    {
+     "id": "minipilot-B2-9B-Q05-R1",
+     "sarcina": "Q05",
+     "seed": 1288720000,
+     "ordine": "FV"
+    },
+    {
+     "id": "minipilot-B2-9B-Q01-R1",
+     "sarcina": "Q01",
+     "seed": 921730000,
+     "ordine": "FV"
+    },
+    {
+     "id": "minipilot-B2-9B-C06-R1",
+     "sarcina": "C06",
+     "seed": 867820000,
+     "ordine": "FV"
+    },
+    {
+     "id": "minipilot-B2-9B-C04-R1",
+     "sarcina": "C04",
+     "seed": 553550000,
+     "ordine": "VF"
+    },
+    {
+     "id": "minipilot-B2-9B-Q03-R1",
+     "sarcina": "Q03",
+     "seed": 1262690000,
+     "ordine": "FV"
+    },
+    {
+     "id": "minipilot-B2-9B-Q06-R1",
+     "sarcina": "Q06",
+     "seed": 1142220000,
+     "ordine": "VF"
+    },
+    {
+     "id": "minipilot-B2-9B-Q04-R1",
+     "sarcina": "Q04",
+     "seed": 943010000,
+     "ordine": "VF"
+    },
+    {
+     "id": "minipilot-B2-9B-Q02-R1",
+     "sarcina": "Q02",
+     "seed": 571460000,
+     "ordine": "FV"
+    },
+    {
+     "id": "minipilot-B2-9B-C03-R1",
+     "sarcina": "C03",
+     "seed": 238960000,
+     "ordine": "VF"
+    },
+    {
+     "id": "minipilot-B2-9B-C05-R1",
+     "sarcina": "C05",
+     "seed": 1779460000,
+     "ordine": "VF"
+    },
+    {
+     "id": "minipilot-B2-9B-F05-R1",
+     "sarcina": "F05",
+     "seed": 1497270000,
+     "ordine": "FV"
+    },
+    {
+     "id": "minipilot-B2-9B-C08-R1",
+     "sarcina": "C08",
+     "seed": 226900000,
+     "ordine": "VF"
+    },
+    {
+     "id": "minipilot-B2-9B-Q08-R1",
+     "sarcina": "Q08",
+     "seed": 1698340000,
+     "ordine": "VF"
+    },
+    {
+     "id": "minipilot-B2-9B-F07-R1",
+     "sarcina": "F07",
+     "seed": 1322400000,
+     "ordine": "VF"
+    },
+    {
+     "id": "minipilot-B2-9B-Q07-R1",
+     "sarcina": "Q07",
+     "seed": 444960000,
+     "ordine": "FV"
+    },
+    {
+     "id": "minipilot-B2-9B-F01-R1",
+     "sarcina": "F01",
+     "seed": 1694470000,
+     "ordine": "FV"
+    },
+    {
+     "id": "minipilot-B2-9B-F04-R1",
+     "sarcina": "F04",
+     "seed": 1566190000,
+     "ordine": "VF"
+    },
+    {
+     "id": "minipilot-B2-9B-F03-R1",
+     "sarcina": "F03",
+     "seed": 1284750000,
+     "ordine": "FV"
+    },
+    {
+     "id": "minipilot-B2-9B-F02-R1",
+     "sarcina": "F02",
+     "seed": 905350000,
+     "ordine": "FV"
+    },
+    {
+     "id": "minipilot-B2-9B-C01-R1",
+     "sarcina": "C01",
+     "seed": 355530000,
+     "ordine": "VF"
+    }
+   ]
+  }
+ ]
+}

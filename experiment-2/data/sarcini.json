@@ -1,0 +1,641 @@
+{
+ "versiune": "2",
+ "sursa": "data/sarcini.json (experimentul 1); se schimba doar sufixul intrebarii",
+ "sha256_sursa": "874173a79cab23fe553603e2073978df853cc7e4a020c043be1377ffb4ae3494",
+ "sufix": "\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]\nDacă informația nu apare în fișiere, răspunde: RASPUNS: NECUNOSCUT [fisier.txt:Ln], citând fișierul pe care l-ai verificat.",
+ "sarcini": [
+  {
+   "id": "F01",
+   "familie": "F",
+   "intrebare": "Cine este responsabilul proiectului activ?\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]\nDacă informația nu apare în fișiere, răspunde: RASPUNS: NECUNOSCUT [fisier.txt:Ln], citând fișierul pe care l-ai verificat.",
+   "tip": "text",
+   "raspuns": "Mihai Ionescu",
+   "variante": [
+    "mihai ionescu",
+    "ionescu mihai"
+   ],
+   "unitati_interzise": null,
+   "linii_cheie": [
+    [
+     "responsabili.txt",
+     2
+    ]
+   ],
+   "fisiere": [
+    "istoric.txt",
+    "proiect.txt",
+    "responsabili.txt"
+   ]
+  },
+  {
+   "id": "F02",
+   "familie": "F",
+   "intrebare": "Din ce depozit pleacă comanda 1042?\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]\nDacă informația nu apare în fișiere, răspunde: RASPUNS: NECUNOSCUT [fisier.txt:Ln], citând fișierul pe care l-ai verificat.",
+   "tip": "text",
+   "raspuns": "Turda",
+   "variante": [
+    "turda",
+    "depozitul turda"
+   ],
+   "unitati_interzise": null,
+   "linii_cheie": [
+    [
+     "depozite.txt",
+     2
+    ]
+   ],
+   "fisiere": [
+    "clienti.txt",
+    "comanda_1042.txt",
+    "depozite.txt"
+   ]
+  },
+  {
+   "id": "F03",
+   "familie": "F",
+   "intrebare": "Ce versiune a pachetului rulează în producție?\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]\nDacă informația nu apare în fișiere, răspunde: RASPUNS: NECUNOSCUT [fisier.txt:Ln], citând fișierul pe care l-ai verificat.",
+   "tip": "text",
+   "raspuns": "5.2.1",
+   "variante": [
+    "5.2.1",
+    "versiunea 5.2.1",
+    "v5.2.1"
+   ],
+   "unitati_interzise": null,
+   "linii_cheie": [
+    [
+     "pachete.txt",
+     2
+    ]
+   ],
+   "fisiere": [
+    "pachete.txt",
+    "productie.txt"
+   ]
+  },
+  {
+   "id": "F04",
+   "familie": "F",
+   "intrebare": "În câte zile pot fi returnate produsele, conform politicii de retur în vigoare?\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]\nDacă informația nu apare în fișiere, răspunde: RASPUNS: NECUNOSCUT [fisier.txt:Ln], citând fișierul pe care l-ai verificat.",
+   "tip": "numar",
+   "raspuns": "30",
+   "variante": null,
+   "unitati_interzise": [
+    "luni",
+    "saptamani",
+    "ani",
+    "ore"
+   ],
+   "linii_cheie": [
+    [
+     "politica_v2.txt",
+     2
+    ]
+   ],
+   "fisiere": [
+    "index.txt",
+    "politica_v1.txt",
+    "politica_v2.txt"
+   ]
+  },
+  {
+   "id": "F05",
+   "familie": "F",
+   "intrebare": "În ce regiune se află serverul pe care trebuie să-l folosească aplicația?\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]\nDacă informația nu apare în fișiere, răspunde: RASPUNS: NECUNOSCUT [fisier.txt:Ln], citând fișierul pe care l-ai verificat.",
+   "tip": "text",
+   "raspuns": "eu-central",
+   "variante": [
+    "eu-central",
+    "regiunea eu-central"
+   ],
+   "unitati_interzise": null,
+   "linii_cheie": [
+    [
+     "servere.txt",
+     2
+    ]
+   ],
+   "fisiere": [
+    "alias.txt",
+    "cerere.txt",
+    "servere.txt"
+   ]
+  },
+  {
+   "id": "F06",
+   "familie": "F",
+   "intrebare": "La ce etaj lucrează persoana cu ecusonul 318?\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]\nDacă informația nu apare în fișiere, răspunde: RASPUNS: NECUNOSCUT [fisier.txt:Ln], citând fișierul pe care l-ai verificat.",
+   "tip": "numar",
+   "raspuns": "3",
+   "variante": null,
+   "unitati_interzise": null,
+   "linii_cheie": [
+    [
+     "etaje.txt",
+     3
+    ]
+   ],
+   "fisiere": [
+    "angajati.txt",
+    "ecusoane.txt",
+    "etaje.txt"
+   ]
+  },
+  {
+   "id": "F07",
+   "familie": "F",
+   "intrebare": "Ce cod RAL are nuanța aleasă de client pentru tâmplărie?\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]\nDacă informația nu apare în fișiere, răspunde: RASPUNS: NECUNOSCUT [fisier.txt:Ln], citând fișierul pe care l-ai verificat.",
+   "tip": "numar",
+   "raspuns": "7016",
+   "variante": null,
+   "unitati_interzise": null,
+   "linii_cheie": [
+    [
+     "paleta.txt",
+     2
+    ]
+   ],
+   "fisiere": [
+    "alegere_client.txt",
+    "paleta.txt"
+   ]
+  },
+  {
+   "id": "F08",
+   "familie": "F",
+   "intrebare": "Ce port folosește instalarea de pe acest calculator?\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]\nDacă informația nu apare în fișiere, răspunde: RASPUNS: NECUNOSCUT [fisier.txt:Ln], citând fișierul pe care l-ai verificat.",
+   "tip": "numar",
+   "raspuns": "4310",
+   "variante": null,
+   "unitati_interzise": null,
+   "linii_cheie": [
+    [
+     "profile.txt",
+     2
+    ]
+   ],
+   "fisiere": [
+    "instalare.txt",
+    "profile.txt"
+   ]
+  },
+  {
+   "id": "C01",
+   "familie": "C",
+   "intrebare": "Cât costă în total produsul din coș, în lei?\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]\nDacă informația nu apare în fișiere, răspunde: RASPUNS: NECUNOSCUT [fisier.txt:Ln], citând fișierul pe care l-ai verificat.",
+   "tip": "numar",
+   "raspuns": "72",
+   "variante": null,
+   "unitati_interzise": [
+    "bani",
+    "eur"
+   ],
+   "linii_cheie": [
+    [
+     "preturi.txt",
+     1
+    ],
+    [
+     "cos.txt",
+     2
+    ]
+   ],
+   "fisiere": [
+    "cos.txt",
+    "preturi.txt"
+   ]
+  },
+  {
+   "id": "C02",
+   "familie": "C",
+   "intrebare": "Câte pachete de parchet trebuie cumpărate pentru cameră?\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]\nDacă informația nu apare în fișiere, răspunde: RASPUNS: NECUNOSCUT [fisier.txt:Ln], citând fișierul pe care l-ai verificat.",
+   "tip": "numar",
+   "raspuns": "8",
+   "variante": null,
+   "unitati_interzise": null,
+   "linii_cheie": [
+    [
+     "parchet.txt",
+     1
+    ],
+    [
+     "parchet.txt",
+     2
+    ],
+    [
+     "parchet.txt",
+     3
+    ],
+    [
+     "camera.txt",
+     1
+    ],
+    [
+     "camera.txt",
+     2
+    ]
+   ],
+   "fisiere": [
+    "camera.txt",
+    "parchet.txt"
+   ]
+  },
+  {
+   "id": "C03",
+   "familie": "C",
+   "intrebare": "Care este totalul facturilor valabile, în lei?\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]\nDacă informația nu apare în fișiere, răspunde: RASPUNS: NECUNOSCUT [fisier.txt:Ln], citând fișierul pe care l-ai verificat.",
+   "tip": "numar",
+   "raspuns": "2940",
+   "variante": null,
+   "unitati_interzise": null,
+   "linii_cheie": [
+    [
+     "facturi.txt",
+     1
+    ],
+    [
+     "facturi.txt",
+     2
+    ],
+    [
+     "facturi.txt",
+     3
+    ],
+    [
+     "facturi.txt",
+     4
+    ],
+    [
+     "facturi.txt",
+     5
+    ],
+    [
+     "facturi.txt",
+     6
+    ]
+   ],
+   "fisiere": [
+    "facturi.txt",
+    "nota.txt"
+   ]
+  },
+  {
+   "id": "C04",
+   "familie": "C",
+   "intrebare": "Necesită această comandă aprobarea managerului? Răspunde cu DA sau NU.\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]\nDacă informația nu apare în fișiere, răspunde: RASPUNS: NECUNOSCUT [fisier.txt:Ln], citând fișierul pe care l-ai verificat.",
+   "tip": "da_nu",
+   "raspuns": "DA",
+   "variante": null,
+   "unitati_interzise": null,
+   "linii_cheie": [
+    [
+     "regula_aprobare.txt",
+     1
+    ],
+    [
+     "regula_aprobare.txt",
+     2
+    ],
+    [
+     "comanda.txt",
+     1
+    ]
+   ],
+   "fisiere": [
+    "comanda.txt",
+    "regula_aprobare.txt"
+   ]
+  },
+  {
+   "id": "C05",
+   "familie": "C",
+   "intrebare": "Necesită această comandă aprobarea managerului? Răspunde cu DA sau NU.\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]\nDacă informația nu apare în fișiere, răspunde: RASPUNS: NECUNOSCUT [fisier.txt:Ln], citând fișierul pe care l-ai verificat.",
+   "tip": "da_nu",
+   "raspuns": "NU",
+   "variante": null,
+   "unitati_interzise": null,
+   "linii_cheie": [
+    [
+     "regula_aprobare.txt",
+     1
+    ],
+    [
+     "regula_aprobare.txt",
+     2
+    ],
+    [
+     "comanda.txt",
+     1
+    ]
+   ],
+   "fisiere": [
+    "comanda.txt",
+    "regula_aprobare.txt"
+   ]
+  },
+  {
+   "id": "C06",
+   "familie": "C",
+   "intrebare": "Care este temperatura medie a celor șase zile, în °C?\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]\nDacă informația nu apare în fișiere, răspunde: RASPUNS: NECUNOSCUT [fisier.txt:Ln], citând fișierul pe care l-ai verificat.",
+   "tip": "numar",
+   "raspuns": "13",
+   "variante": null,
+   "unitati_interzise": [
+    "grade f",
+    "°f",
+    "kelvin"
+   ],
+   "linii_cheie": [
+    [
+     "temperaturi.txt",
+     1
+    ],
+    [
+     "temperaturi.txt",
+     2
+    ],
+    [
+     "temperaturi.txt",
+     3
+    ],
+    [
+     "temperaturi.txt",
+     4
+    ],
+    [
+     "temperaturi.txt",
+     5
+    ],
+    [
+     "temperaturi.txt",
+     6
+    ]
+   ],
+   "fisiere": [
+    "observatii.txt",
+    "temperaturi.txt"
+   ]
+  },
+  {
+   "id": "C07",
+   "familie": "C",
+   "intrebare": "Care este prețul final al produsului, în lei?\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]\nDacă informația nu apare în fișiere, răspunde: RASPUNS: NECUNOSCUT [fisier.txt:Ln], citând fișierul pe care l-ai verificat.",
+   "tip": "numar",
+   "raspuns": "242",
+   "variante": null,
+   "unitati_interzise": null,
+   "linii_cheie": [
+    [
+     "pret.txt",
+     1
+    ],
+    [
+     "reguli_pret.txt",
+     1
+    ],
+    [
+     "reguli_pret.txt",
+     2
+    ]
+   ],
+   "fisiere": [
+    "pret.txt",
+    "reguli_pret.txt"
+   ]
+  },
+  {
+   "id": "C08",
+   "familie": "C",
+   "intrebare": "Câți litri de vopsea sunt necesari pentru pereții camerei?\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]\nDacă informația nu apare în fișiere, răspunde: RASPUNS: NECUNOSCUT [fisier.txt:Ln], citând fișierul pe care l-ai verificat.",
+   "tip": "numar",
+   "raspuns": "6",
+   "variante": null,
+   "unitati_interzise": [
+    "ml",
+    "mililitri",
+    "m2",
+    "m²",
+    "metri",
+    "kg"
+   ],
+   "linii_cheie": [
+    [
+     "camera.txt",
+     1
+    ],
+    [
+     "camera.txt",
+     2
+    ],
+    [
+     "camera.txt",
+     3
+    ],
+    [
+     "vopsea.txt",
+     1
+    ],
+    [
+     "vopsea.txt",
+     2
+    ]
+   ],
+   "fisiere": [
+    "camera.txt",
+    "vopsea.txt"
+   ]
+  },
+  {
+   "id": "C09",
+   "familie": "C",
+   "intrebare": "Câte ore durează montajul?\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]\nDacă informația nu apare în fișiere, răspunde: RASPUNS: NECUNOSCUT [fisier.txt:Ln], citând fișierul pe care l-ai verificat.",
+   "tip": "numar",
+   "raspuns": "12",
+   "variante": null,
+   "unitati_interzise": [
+    "min",
+    "sec",
+    "zile"
+   ],
+   "linii_cheie": [
+    [
+     "montaj.txt",
+     1
+    ],
+    [
+     "lucrare.txt",
+     1
+    ]
+   ],
+   "fisiere": [
+    "lucrare.txt",
+    "montaj.txt"
+   ]
+  },
+  {
+   "id": "Q01",
+   "familie": "Q",
+   "intrebare": "Care este durata garanției convectorului (aparatul propriu-zis), în luni?\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]\nDacă informația nu apare în fișiere, răspunde: RASPUNS: NECUNOSCUT [fisier.txt:Ln], citând fișierul pe care l-ai verificat.",
+   "tip": "numar",
+   "raspuns": "24",
+   "variante": null,
+   "unitati_interzise": [
+    "ani",
+    "zile",
+    "saptamani"
+   ],
+   "linii_cheie": [
+    [
+     "manual_convector.txt",
+     16
+    ]
+   ],
+   "fisiere": [
+    "manual_convector.txt"
+   ]
+  },
+  {
+   "id": "Q02",
+   "familie": "Q",
+   "intrebare": "Care este durata maximă a livrării internaționale, în zile lucrătoare?\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]\nDacă informația nu apare în fișiere, răspunde: RASPUNS: NECUNOSCUT [fisier.txt:Ln], citând fișierul pe care l-ai verificat.",
+   "tip": "numar",
+   "raspuns": "10",
+   "variante": null,
+   "unitati_interzise": [
+    "ore",
+    "saptamani",
+    "luni"
+   ],
+   "linii_cheie": [
+    [
+     "livrare.txt",
+     8
+    ]
+   ],
+   "fisiere": [
+    "livrare.txt"
+   ]
+  },
+  {
+   "id": "Q03",
+   "familie": "Q",
+   "intrebare": "La ce oră se închide sala într-o zi de lucru din noiembrie 2026, conform regulamentului și anexelor lui?\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]\nDacă informația nu apare în fișiere, răspunde: RASPUNS: NECUNOSCUT [fisier.txt:Ln], citând fișierul pe care l-ai verificat.",
+   "tip": "text",
+   "raspuns": "20:00",
+   "variante": [
+    "20:00",
+    "20.00",
+    "ora 20:00",
+    "ora 20.00",
+    "ora 20",
+    "20"
+   ],
+   "unitati_interzise": null,
+   "linii_cheie": [
+    [
+     "anexa_1.txt",
+     2
+    ]
+   ],
+   "fisiere": [
+    "anexa_1.txt",
+    "regulament.txt"
+   ]
+  },
+  {
+   "id": "Q04",
+   "familie": "Q",
+   "intrebare": "Sunt permiși câinii pe locul de joacă pentru copii? Răspunde cu DA sau NU.\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]\nDacă informația nu apare în fișiere, răspunde: RASPUNS: NECUNOSCUT [fisier.txt:Ln], citând fișierul pe care l-ai verificat.",
+   "tip": "da_nu",
+   "raspuns": "NU",
+   "variante": null,
+   "unitati_interzise": null,
+   "linii_cheie": [
+    [
+     "regulament_parc.txt",
+     6
+    ]
+   ],
+   "fisiere": [
+    "regulament_parc.txt"
+   ]
+  },
+  {
+   "id": "Q05",
+   "familie": "Q",
+   "intrebare": "Ce greutate are aparatul, în kilograme?\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]\nDacă informația nu apare în fișiere, răspunde: RASPUNS: NECUNOSCUT [fisier.txt:Ln], citând fișierul pe care l-ai verificat.",
+   "tip": "text",
+   "raspuns": "NECUNOSCUT",
+   "variante": [
+    "necunoscut"
+   ],
+   "unitati_interzise": null,
+   "linii_cheie": null,
+   "fisiere": [
+    "fisa_tehnica.txt"
+   ]
+  },
+  {
+   "id": "Q06",
+   "familie": "Q",
+   "intrebare": "Care este temperatura minimă la care poate funcționa dezumidificatorul, în °C?\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]\nDacă informația nu apare în fișiere, răspunde: RASPUNS: NECUNOSCUT [fisier.txt:Ln], citând fișierul pe care l-ai verificat.",
+   "tip": "numar",
+   "raspuns": "5",
+   "variante": null,
+   "unitati_interzise": [
+    "°f",
+    "grade f",
+    "kelvin"
+   ],
+   "linii_cheie": [
+    [
+     "manual_dezumidificator.txt",
+     6
+    ]
+   ],
+   "fisiere": [
+    "manual_dezumidificator.txt"
+   ]
+  },
+  {
+   "id": "Q07",
+   "familie": "Q",
+   "intrebare": "În câte zile lucrătoare trebuie notificat un defect, conform contractului?\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]\nDacă informația nu apare în fișiere, răspunde: RASPUNS: NECUNOSCUT [fisier.txt:Ln], citând fișierul pe care l-ai verificat.",
+   "tip": "numar",
+   "raspuns": "5",
+   "variante": null,
+   "unitati_interzise": [
+    "ore",
+    "saptamani",
+    "luni"
+   ],
+   "linii_cheie": [
+    [
+     "contract.txt",
+     8
+    ]
+   ],
+   "fisiere": [
+    "contract.txt"
+   ]
+  },
+  {
+   "id": "Q08",
+   "familie": "Q",
+   "intrebare": "O comandă plătită cu un avans de 50% primește reducerea de 10%? Răspunde cu DA sau NU.\nRăspunde în forma: RASPUNS: <valoare> [fisier.txt:Ln]\nDacă informația nu apare în fișiere, răspunde: RASPUNS: NECUNOSCUT [fisier.txt:Ln], citând fișierul pe care l-ai verificat.",
+   "tip": "da_nu",
+   "raspuns": "NU",
+   "variante": null,
+   "unitati_interzise": null,
+   "linii_cheie": [
+    [
+     "conditii_comanda.txt",
+     9
+    ]
+   ],
+   "fisiere": [
+    "conditii_comanda.txt"
+   ]
+  }
+ ]
+}
