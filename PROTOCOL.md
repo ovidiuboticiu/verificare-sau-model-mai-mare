@@ -1,15 +1,9 @@
-# PROTOCOL v0.3 — Verificare sau model mai mare?
+# Protocol — Verificare sau model mai mare?
 
-Stare: **aprobat de autor pentru implementare** (27 noiembrie 2026); urmează auditul unic. Data: 27 noiembrie 2026.
+Stare: aprobat de autor pentru implementare; urmează auditul unic. Istoricul modificărilor se vede în Git.
 Repo: `ovidiuboticiu/verificare-sau-model-mai-mare` (privat până la final, apoi public).
 Cercetare independentă, asistată de AI: Claude construiește (protocol, cod, analiză, raport), ChatGPT/Codex face auditul unic, iar autorul ia deciziile și rulează experimentul.
 Limba de referință este româna; rezumatele în engleză sunt traduceri asistate de AI.
-
-Modificări față de v0.2:
-- deciziile din secțiunea 13 sunt confirmate;
-- agentul de bază este copiat în repo, ca experimentul să nu depindă de un repo privat;
-- protocolul descrie exact codul implementat (sufixul întrebărilor, oracolul, oprirea la erori de infrastructură, testele dinaintea pilotului);
-- fără calendar: experimentul se rulează în timpul liber, fără termene. Protecția împotriva buclei se sprijină pe limite de număr (un audit, o corectură, înghețare), nu pe date calendaristice.
 
 ---
 
@@ -291,7 +285,7 @@ Discuția din chat nu intră în repo.
 - Comparația dintre modele se face între blocuri diferite, iar comparația H0–H1 în aceeași rulare.
 - Intervalul de încredere pentru D va fi probabil de ±12–15 pp (estimare grosieră). Un verdict „neconcludent” este plauzibil și acceptat.
 
-## 13. Decizii confirmate de autor (27 noiembrie 2026)
+## 13. Decizii confirmate de autor
 
 | Decizie | Ales | Alternativa respinsă |
 |---|---|---|

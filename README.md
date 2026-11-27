@@ -1,7 +1,7 @@
 # Verificare sau model mai mare?
 
 **Summary (English, AI-assisted translation; the Romanian text is authoritative).**
-On an ordinary laptop (Ryzen 7 5825U, 32 GB RAM, no dedicated GPU), does a small local agent (Qwen3 4B) gain more from one harness improvement — evidence-based self-verification with a single retry — or from switching to a larger model of the same family (Qwen3.5 9B)? A 2 × 2 experiment, with 25 short file-reading and calculation tasks checked automatically, without AI judges; 150 runs, each yielding both the baseline and the verified result. We measure success rate and time per success, with symmetric, pre-registered decision rules. *Status: protocol v0.3, before the external audit; not yet run.*
+On an ordinary laptop (Ryzen 7 5825U, 32 GB RAM, no dedicated GPU), does a small local agent (Qwen3 4B) gain more from one harness improvement — evidence-based self-verification with a single retry — or from switching to a larger model of the same family (Qwen3.5 9B)? A 2 × 2 experiment, with 25 short file-reading and calculation tasks checked automatically, without AI judges; 150 runs, each yielding both the baseline and the verified result. We measure success rate and time per success, with symmetric, pre-registered decision rules. *Status: protocol approved, before the external audit; not yet run.*
 
 ---
 
@@ -12,7 +12,7 @@ Pornim de la un model mic (4B) cu un agent simplu. Ce aduce mai mult: o verifica
 Experimentul rulează local, în LM Studio, pe un laptop obișnuit. Folosește 25 de sarcini scurte: navigare între fișiere, calcule și răspunsuri cu citare. Fiecare răspuns este verificat automat, fără evaluatori AI. Regulile de decizie sunt fixate înainte de rulare și sunt simetrice.
 
 - Protocolul complet: [PROTOCOL.md](PROTOCOL.md)
-- Stare: **protocol v0.3, înainte de auditul unic; nerulat**
+- Stare: **protocol aprobat, înainte de auditul unic; nerulat**
 
 ## Cum se rulează (Windows, PowerShell)
 
