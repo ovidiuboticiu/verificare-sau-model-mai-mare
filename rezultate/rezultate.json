@@ -1,0 +1,151 @@
+{
+ "partial": false,
+ "stare_plan": {
+  "valida": 150,
+  "invalida_definitiv": 0,
+  "de_reluat": 0,
+  "neinceputa": 0
+ },
+ "invalide_definitiv_procent": 0.0,
+ "afectat_de_infrastructura": false,
+ "excluse_pe_model": {
+  "4B": {
+   "planificate": 75,
+   "valide": 75,
+   "invalide_definitiv": 0,
+   "lipsa": 0
+  },
+  "9B": {
+   "planificate": 75,
+   "valide": 75,
+   "invalide_definitiv": 0,
+   "lipsa": 0
+  }
+ },
+ "celule": {
+  "4B-H0": {
+   "n": 75,
+   "reusite": 10,
+   "p_procent": 13.333,
+   "T_s_per_reusita": 119.387
+  },
+  "4B-H1": {
+   "n": 75,
+   "reusite": 11,
+   "p_procent": 14.667,
+   "T_s_per_reusita": 186.683
+  },
+  "9B-H0": {
+   "n": 75,
+   "reusite": 26,
+   "p_procent": 34.667,
+   "T_s_per_reusita": 78.472
+  },
+  "9B-H1": {
+   "n": 75,
+   "reusite": 27,
+   "p_procent": 36.0,
+   "T_s_per_reusita": 138.15
+  }
+ },
+ "masuri": {
+  "D": -20.0,
+  "R": 2.379,
+  "efect_verificare_4B": 1.333,
+  "efect_verificare_9B": 1.333,
+  "efect_model_H0": 21.333,
+  "interactiune": 0.0,
+  "combinatie_9B_H1_vs_baza": 22.667
+ },
+ "ic95": {
+  "D": [
+   -36.0,
+   -4.0
+  ],
+  "R": [
+   1.256,
+   9.587
+  ],
+  "efect_verificare_4B": [
+   0.0,
+   4.0
+  ],
+  "efect_verificare_9B": [
+   -6.667,
+   8.0
+  ],
+  "efect_model_H0": [
+   6.667,
+   37.333
+  ],
+  "interactiune": [
+   -8.0,
+   6.667
+  ],
+  "combinatie_9B_H1_vs_baza": [
+   8.0,
+   38.667
+  ]
+ },
+ "extrageri_nedefinite": {
+  "D": 0,
+  "R": 0,
+  "efect_verificare_4B": 0,
+  "efect_verificare_9B": 0,
+  "efect_model_H0": 0,
+  "interactiune": 0,
+  "combinatie_9B_H1_vs_baza": 0
+ },
+ "verdict_reusita": "modelul mai mare castiga",
+ "ce_ar_fi_produs_alt_verdict_reusita": "Regula: 'verificarea castiga' cere limita inferioara > 0 (aici -36.0); 'modelul mai mare castiga' cere limita superioara < 0 (aici -4.0); 'practic echivalente' cere IC complet in (-10, +10) (aici [-36.0, -4.0]).",
+ "verdict_timp": "modelul mai mare este mai ieftin pe reusita",
+ "ce_ar_fi_produs_alt_verdict_timp": "Regula: 'verificarea mai ieftina' cere R < 1 si IC complet sub 1; 'modelul mai ieftin' cere R > 1 si IC complet peste 1; aici R = 2.38, IC = [1.26, 9.59].",
+ "concluzie_practica": "Recomandare: modelul mai mare (timpul se raporteaza ca pret).",
+ "sarcini_necesare_orientativ": null,
+ "pe_familii_procent": {
+  "F": {
+   "4B-H0": 4.2,
+   "4B-H1": 4.2,
+   "9B-H0": 8.3,
+   "9B-H1": 16.7
+  },
+  "C": {
+   "4B-H0": 11.1,
+   "4B-H1": 14.8,
+   "9B-H0": 18.5,
+   "9B-H1": 22.2
+  },
+  "Q": {
+   "4B-H0": 25.0,
+   "4B-H1": 25.0,
+   "9B-H0": 79.2,
+   "9B-H1": 70.8
+  }
+ },
+ "verificator": {
+  "4B": {
+   "rulari": 75,
+   "verificari": 72,
+   "json_invalid": 1,
+   "respingeri": 26,
+   "respingeri_cu_raspuns_nou": 19,
+   "reparate (esec->reusita)": 1,
+   "stricate (reusita->esec)": 0
+  },
+  "9B": {
+   "rulari": 75,
+   "verificari": 73,
+   "json_invalid": 0,
+   "respingeri": 33,
+   "respingeri_cu_raspuns_nou": 30,
+   "reparate (esec->reusita)": 4,
+   "stricate (reusita->esec)": 3
+  }
+ },
+ "parametri": {
+  "iteratii": 10000,
+  "seed_bootstrap": 20261127,
+  "prag_pp": 10.0,
+  "unitate_reesantionare": "sarcina"
+ }
+}
