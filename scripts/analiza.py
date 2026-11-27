@@ -2,7 +2,7 @@
 
 python scripts/analiza.py                 # analiza principala -> rezultate/rezultate.json + rezultate/rezumat.md
 python scripts/analiza.py --pilot         # rezumatul pilotului (nu intra in analiza) -> rezultate/pilot/
-python scripts/analiza.py --partial       # doar daca ne oprim inainte de final (regula 7): marcheaza PARTIAL
+python scripts/analiza.py --partial       # doar daca autorul opreste experimentul inainte de final (PROTOCOL 10.6): PARTIAL
 
 Evaluarile se recalculeaza cu oracolul inghetat, din raspunsurile brute.
 """
@@ -218,7 +218,7 @@ def principal(partial: bool) -> int:
         return 2
     incomplet = numar["neinceputa"] + numar["de_reluat"]
     if incomplet and not partial:
-        print(f"OPRIT: planul nu este complet ({numar}). Foloseste --partial doar daca te opresti conform regulii 7.")
+        print(f"OPRIT: planul nu este complet ({numar}). Foloseste --partial doar daca opresti experimentul inainte de final (PROTOCOL 10.6).")
         return 2
     sarcini, obs = incarca("principal")
     ag = agrega_pe_sarcina(obs)
@@ -290,8 +290,8 @@ def pilot() -> int:
         n = len(obs)
         if n:
             proiectie_h = timp_rulari / n * 150 / 3600
-            linii += ["", f"Timp mediu pe rulare: {timp_rulari / n:.0f} s. Proiectie pentru 150 de rulari: "
-                          f"{proiectie_h:.1f} ore (prag PROTOCOL 2.3: 20 ore)."]
+            linii += ["", f"Timp mediu pe rulare: {timp_rulari / n:.0f} s. Durata estimata a rularii principale "
+                          f"(150 de rulari): {proiectie_h:.1f} ore de calcul (informativ)."]
         r4 = st["reusite"][("4B", "h0")]
         linii.append(f"Prag de dificultate (PROTOCOL 8): 4B-H0 = {r4}/{st['n'][('4B', 'h0')]} "
                      f"(ajustare daca >= 23 sau <= 4).")

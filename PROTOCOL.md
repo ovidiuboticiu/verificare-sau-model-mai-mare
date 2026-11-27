@@ -8,7 +8,8 @@ Limba de referință este româna; rezumatele în engleză sunt traduceri asista
 Modificări față de v0.2:
 - deciziile din secțiunea 13 sunt confirmate;
 - agentul de bază este copiat în repo, ca experimentul să nu depindă de un repo privat;
-- protocolul descrie exact codul implementat (sufixul întrebărilor, oracolul, oprirea la erori de infrastructură, testele dinaintea pilotului).
+- protocolul descrie exact codul implementat (sufixul întrebărilor, oracolul, oprirea la erori de infrastructură, testele dinaintea pilotului);
+- fără calendar: experimentul se rulează în timpul liber, fără termene. Protecția împotriva buclei se sprijină pe limite de număr (un audit, o corectură, înghețare), nu pe date calendaristice.
 
 ---
 
@@ -47,7 +48,6 @@ Comparația H0–H1 este astfel perfect pereche. Timpul H0 se măsoară până l
 
 - 25 de sarcini × 3 repetiții × 2 modele = **150 de rulări**, adică 300 de observații (H0 și H1).
 - De ce 25 × 3 și nu 15 × 5: variația principală vine de la o sarcină la alta, nu din repetiții. Mai multe sarcini dau un interval de încredere mai îngust, pentru același număr de rulări.
-- Rezervă pre-înregistrată: dacă pilotul arată că rularea ar depăși 20 de ore de calcul, repetițiile scad de la 3 la 2. Decizia se ia înainte de tag.
 
 ## 3. Agentul de bază (H0)
 
@@ -234,11 +234,11 @@ Regulile sunt simetrice: același prag și aceeași procedură în ambele direc�
 ## 8. Pilot
 
 - **Înainte de pilot**, ambele seturi de teste automate trebuie să treacă: oracolul (`test_oracol.py`) și fluxul complet cu un model simulat, fără LM Studio (`test_cap_coada.py`: plan, pilot, înghețare, sesiuni întrerupte și reluate, erori de infrastructură, integritate, analiză rulată o singură dată).
-- **Volum:** 25 de sarcini × 1 repetiție × 2 modele = 50 de rulări, într-o seară. Seed-urile sunt diferite de cele principale, iar datele pilotului nu intră în analiză.
+- **Volum:** 25 de sarcini × 1 repetiție × 2 modele = 50 de rulări. Seed-urile sunt diferite de cele principale, iar datele pilotului nu intră în analiză.
 - **Ce se verifică:**
   - oracolul nu greșește (fiecare verdict se compară de mână cu răspunsul);
   - raționamentul este oprit;
-  - proiecția de timp respectă pragul de 20 de ore din 2.3;
+  - durata estimată a rulării principale (doar informativ, ca să știi cât timp de calcul îți trebuie);
   - dificultatea sarcinilor: dacă 4B-H0 rezolvă ≥ 23/25 sau ≤ 4/25 sarcini, dificultatea se ajustează.
 - **Corectura unică după pilot** poate atinge doar: erori de oracol, formulări ambigue, probleme de infrastructură și dificultatea (după pragul de mai sus). Urmează tagul.
 
@@ -248,26 +248,16 @@ Regulile sunt simetrice: același prag și aceeași procedură în ambele direc�
 - **Înainte de fiecare sesiune**, scriptul de rulare recalculează SHA-256 pentru fișierele de pe laptop și refuză să pornească dacă diferă.
 - După tag nu se mai schimbă nimic. O problemă descoperită ulterior se raportează ca limită.
 
-## 10. Calendar și reguli împotriva buclei
+## 10. Reguli împotriva buclei
 
-| Etapă | Termen |
-|---|---|
-| Design: protocol aprobat + cod | sâmbătă, 28 noiembrie 2026 |
-| Audit unic (ChatGPT/Codex), o rundă | duminică, 29 noiembrie |
-| Corecturi din audit (doar ce ar strica rezultatul) + pilot | luni, 30 noiembrie (o seară) |
-| Corectura unică + tag | marți, 1 decembrie |
-| Rulare | 1–8 decembrie (maximum o săptămână) |
-| Analiză + raport PDF IEAB v7 | 9–10 decembrie |
+Experimentul nu are calendar: fiecare etapă se face când autorul are timp. Ordinea etapelor este fixă: protocol și cod → audit unic → pilot → corectură unică → înghețare → rulare → analiză → raport PDF IEAB v7.
 
-Reguli:
-
-1. Termenele din tabel sunt obligatorii.
-2. Un singur audit extern, într-o singură rundă; se corectează doar ce ar strica rezultatul.
-3. Fără infrastructură de securitate: înghețarea înseamnă tag Git + SHA-256.
-4. Cel mult 5 tipuri de documente: README, PROTOCOL, scripturi, date, rezultate.
-5. O singură corectură după pilot, înainte de tag; după tag nu se schimbă nimic.
-6. Orice rezultat se publică, inclusiv „nicio diferență”.
-7. **La a doua depășire de termen ne oprim și raportăm ce știm.**
+1. Un singur audit extern (ChatGPT/Codex), într-o singură rundă. Se corectează doar ce ar strica rezultatul.
+2. Fără infrastructură de securitate: înghețarea înseamnă tag Git + SHA-256.
+3. Cel mult 5 tipuri de documente: README, PROTOCOL, scripturi, date, rezultate.
+4. O singură corectură după pilot, înainte de tag. După tag nu se mai schimbă nimic.
+5. Orice rezultat se publică, inclusiv „nicio diferență”.
+6. Dacă autorul decide să oprească experimentul înainte de final, se raportează ce există, marcat **PARȚIAL**, cu aceleași reguli de analiză.
 
 ## 11. Structura repo-ului
 
