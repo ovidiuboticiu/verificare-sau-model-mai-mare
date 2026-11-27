@@ -1,0 +1,2 @@
+principal = server_b
+rezerva = server_a

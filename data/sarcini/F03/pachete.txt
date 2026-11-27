@@ -1,0 +1,3 @@
+alfa: versiunea 1.4.0
+delta: versiunea 5.2.1
+sigma: versiunea 3.4.0

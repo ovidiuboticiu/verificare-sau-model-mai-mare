@@ -1,0 +1,3 @@
+Profilul sud: portul 8080
+Profilul nord: portul 4310
+Profilul est: portul 5050

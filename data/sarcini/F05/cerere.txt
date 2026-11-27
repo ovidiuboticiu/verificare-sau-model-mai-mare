@@ -1,0 +1,1 @@
+Aplicația trebuie să folosească serverul principal.

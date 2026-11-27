@@ -1,0 +1,3 @@
+Comenzile pentru Timișoara pleacă din depozitul Arad.
+Comenzile pentru Cluj-Napoca pleacă din depozitul Turda.
+Comenzile pentru Iași pleacă din depozitul Pașcani.

@@ -1,0 +1,3 @@
+Vânzări: etajul 1
+Contabilitate: etajul 2
+Logistică: etajul 3

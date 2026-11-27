@@ -1,0 +1,6 @@
+Factura 101: 1250 lei
+Factura 102: 430 lei
+Factura 103: 975 lei
+Factura 104: 60 lei (ANULATĂ)
+Factura 105: 285 lei
+Facturile anulate nu se adună la total.

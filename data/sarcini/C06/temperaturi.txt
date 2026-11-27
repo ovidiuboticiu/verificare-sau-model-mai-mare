@@ -1,0 +1,6 @@
+Luni: 12 °C
+Marți: 15 °C
+Miercuri: 9 °C
+Joi: 14 °C
+Vineri: 10 °C
+Sâmbătă: 18 °C

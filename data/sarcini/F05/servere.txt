@@ -1,0 +1,2 @@
+server_a: regiunea eu-west
+server_b: regiunea eu-central
