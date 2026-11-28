@@ -95,7 +95,7 @@ Protocolul și codul au trecut printr-un singur audit extern (Codex), pe commitu
 
 Versiunea finală a fost înghețată prin manifestul `experiment-2/scripts/SHA256SUMS` și tagul Git `v2.0-inghetat` (commitul `0c15dba`), după ce autorul a confirmat pe laptop că fișierele locale sunt identice cu cele înghețate. **Rularea principală** s-a făcut într-o singură sesiune, pe 28 noiembrie 2026, între 05:25 și 07:01 UTC: 150 de rulări valide, nicio rulare invalidă, cu integritatea datelor, punctul de control și manifestul verificate la final. Timpul de calcul a fost de circa 37 de minute pentru 4B și 57 de minute pentru 9B. Analiza a fost rulată o singură dată. Toate cele 450 de răspunsuri finale au fost apoi citite manual, grupate pe sarcini; nu a fost găsită nicio eroare a oracolului.
 
-\Needspace{6\baselineskip}
+\clearpage
 
 ## 4. Rezultate
 
