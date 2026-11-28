@@ -98,7 +98,9 @@ Rezultatele privesc aceste două sufixe, un singur model, un singur agent și ac
 - `rezultate/` — `rezultate.json`, `rezumat.md`, `raspunsuri.md` (toate răspunsurile, cu perechile S1/S2 alăturate), raportul pilotului și raportul PDF
 - `raport/` — sursa raportului și șablonul
 
-## Cum se rulează (Windows, PowerShell)
+## Cum se rulează
+
+### Windows (PowerShell)
 
 Ai nevoie de Python 3.10+ și LM Studio cu serverul local pornit (port 1234). Nu sunt necesare biblioteci externe. Toate comenzile se dau din rădăcina repo-ului. Comenzile complete, cu ordinea pașilor, sunt în fiecare protocol: [PROTOCOL.md](PROTOCOL.md) pentru experimentul 1, [experiment-2/PROTOCOL.md](experiment-2/PROTOCOL.md), secțiunea 15, pentru experimentul 2 și [experiment-3/PROTOCOL.md](experiment-3/PROTOCOL.md), secțiunea 15, pentru experimentul 3.
 
@@ -115,6 +117,29 @@ python experiment-3\scripts\verifica3.py hash
 ```
 
 Atenție la PowerShell: un click în fereastră (QuickEdit) pune rularea pe pauză până apeși o tastă. O sesiune se oprește în siguranță cu Ctrl+C; rularea în curs se reface la sesiunea următoare, cu același seed.
+
+### Linux și macOS
+
+Scripturile folosesc doar biblioteca standard Python, deci merg la fel, cu `python3` și căi cu `/`. Testele, verificarea versiunilor înghețate și refacerea analizelor au fost verificate pe Linux; pe macOS nu au fost încercate.
+
+```bash
+# Testele automate (fără LM Studio)
+python3 -m unittest discover -s scripts -p "test_*.py"
+python3 -m unittest discover -s experiment-2/scripts -p "test_*.py"
+python3 -m unittest discover -s experiment-3/scripts -p "test_*.py"
+
+# Verificarea versiunilor înghețate
+python3 scripts/verifica.py hash
+python3 experiment-2/scripts/verifica2.py hash
+python3 experiment-3/scripts/verifica3.py hash
+```
+
+Rularea cu modelul folosește aceleași comenzi ca în protocoale, cu `python3` și `/` (de exemplu `python3 experiment-3/scripts/ruleaza3.py --faza pilot`). LM Studio există și pentru Linux și macOS; la pornirea fiecărei sesiuni, scriptul cere versiunea LM Studio, runtime-ul și numărul de fire, iar valorile introduse se consemnează în jurnalul sesiunilor.
+
+### Reproducere și replicare
+
+- **Analizele se reproduc exact.** Din datele brute publicate, fiecare analiză dă aceleași cifre și aceleași intervale (bootstrap cu seed fix), pe orice sistem. Analizele refuză să ruleze a doua oară peste rezultatele publicate; pentru o verificare independentă, într-o copie a repo-ului se șterg `rezultate.json`, `rezumat.md` și (la experimentele 2 și 3) `raspunsuri.md` din folderul de rezultate al experimentului, apoi se rulează scriptul de analiză. Pe Linux, cele trei analize au refăcut fișiere identice octet cu octet.
+- **Rulările cu modelul nu se reproduc identic.** Pe alt sistem de operare, alt runtime llama.cpp sau alt procesor, mici diferențe numerice pot schimba textul generat, chiar cu aceleași seed-uri. O rulare nouă este deci o **replicare** a experimentului într-un mediu diferit, nu o reproducere identică, iar diferențele de mediu se raportează.
 
 ## Autor și mod de lucru
 
