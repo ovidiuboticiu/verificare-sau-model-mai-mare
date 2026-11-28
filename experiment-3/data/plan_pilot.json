@@ -1,0 +1,320 @@
+{
+ "faza": "pilot",
+ "seed_plan": 20261128,
+ "model": "4B",
+ "model_id": "qwen3-4b-instruct-2507",
+ "sufixe": [
+  "S1",
+  "S2"
+ ],
+ "blocuri": [
+  {
+   "bloc": 1,
+   "model": "4B",
+   "model_id": "qwen3-4b-instruct-2507",
+   "repetitie": 1,
+   "rulari": [
+    {
+     "id": "pilot-B1-S2-C05-R1",
+     "sarcina": "C05",
+     "sufix": "S2",
+     "seed": 1558020000
+    },
+    {
+     "id": "pilot-B1-S2-Q08-R1",
+     "sarcina": "Q08",
+     "sufix": "S2",
+     "seed": 1249360000
+    },
+    {
+     "id": "pilot-B1-S2-F04-R1",
+     "sarcina": "F04",
+     "sufix": "S2",
+     "seed": 1185330000
+    },
+    {
+     "id": "pilot-B1-S1-F03-R1",
+     "sarcina": "F03",
+     "sufix": "S1",
+     "seed": 1508590000
+    },
+    {
+     "id": "pilot-B1-S1-C09-R1",
+     "sarcina": "C09",
+     "sufix": "S1",
+     "seed": 1236170000
+    },
+    {
+     "id": "pilot-B1-S1-Q02-R1",
+     "sarcina": "Q02",
+     "sufix": "S1",
+     "seed": 426840000
+    },
+    {
+     "id": "pilot-B1-S1-F02-R1",
+     "sarcina": "F02",
+     "sufix": "S1",
+     "seed": 196810000
+    },
+    {
+     "id": "pilot-B1-S2-Q06-R1",
+     "sarcina": "Q06",
+     "sufix": "S2",
+     "seed": 1495070000
+    },
+    {
+     "id": "pilot-B1-S2-C03-R1",
+     "sarcina": "C03",
+     "sufix": "S2",
+     "seed": 619590000
+    },
+    {
+     "id": "pilot-B1-S1-C07-R1",
+     "sarcina": "C07",
+     "sufix": "S1",
+     "seed": 581050000
+    },
+    {
+     "id": "pilot-B1-S2-F01-R1",
+     "sarcina": "F01",
+     "sufix": "S2",
+     "seed": 745890000
+    },
+    {
+     "id": "pilot-B1-S2-C08-R1",
+     "sarcina": "C08",
+     "sufix": "S2",
+     "seed": 1248800000
+    },
+    {
+     "id": "pilot-B1-S2-C01-R1",
+     "sarcina": "C01",
+     "sufix": "S2",
+     "seed": 1941870000
+    },
+    {
+     "id": "pilot-B1-S1-F08-R1",
+     "sarcina": "F08",
+     "sufix": "S1",
+     "seed": 121300000
+    },
+    {
+     "id": "pilot-B1-S1-Q04-R1",
+     "sarcina": "Q04",
+     "sufix": "S1",
+     "seed": 181900000
+    },
+    {
+     "id": "pilot-B1-S2-Q05-R1",
+     "sarcina": "Q05",
+     "sufix": "S2",
+     "seed": 677170000
+    },
+    {
+     "id": "pilot-B1-S1-Q03-R1",
+     "sarcina": "Q03",
+     "sufix": "S1",
+     "seed": 740010000
+    },
+    {
+     "id": "pilot-B1-S1-C08-R1",
+     "sarcina": "C08",
+     "sufix": "S1",
+     "seed": 1248800000
+    },
+    {
+     "id": "pilot-B1-S2-F08-R1",
+     "sarcina": "F08",
+     "sufix": "S2",
+     "seed": 121300000
+    },
+    {
+     "id": "pilot-B1-S1-Q08-R1",
+     "sarcina": "Q08",
+     "sufix": "S1",
+     "seed": 1249360000
+    },
+    {
+     "id": "pilot-B1-S1-F01-R1",
+     "sarcina": "F01",
+     "sufix": "S1",
+     "seed": 745890000
+    },
+    {
+     "id": "pilot-B1-S2-C04-R1",
+     "sarcina": "C04",
+     "sufix": "S2",
+     "seed": 226760000
+    },
+    {
+     "id": "pilot-B1-S2-C07-R1",
+     "sarcina": "C07",
+     "sufix": "S2",
+     "seed": 581050000
+    },
+    {
+     "id": "pilot-B1-S1-C01-R1",
+     "sarcina": "C01",
+     "sufix": "S1",
+     "seed": 1941870000
+    },
+    {
+     "id": "pilot-B1-S1-F07-R1",
+     "sarcina": "F07",
+     "sufix": "S1",
+     "seed": 829910000
+    },
+    {
+     "id": "pilot-B1-S1-Q05-R1",
+     "sarcina": "Q05",
+     "sufix": "S1",
+     "seed": 677170000
+    },
+    {
+     "id": "pilot-B1-S2-F03-R1",
+     "sarcina": "F03",
+     "sufix": "S2",
+     "seed": 1508590000
+    },
+    {
+     "id": "pilot-B1-S1-F04-R1",
+     "sarcina": "F04",
+     "sufix": "S1",
+     "seed": 1185330000
+    },
+    {
+     "id": "pilot-B1-S1-Q07-R1",
+     "sarcina": "Q07",
+     "sufix": "S1",
+     "seed": 1351630000
+    },
+    {
+     "id": "pilot-B1-S2-F02-R1",
+     "sarcina": "F02",
+     "sufix": "S2",
+     "seed": 196810000
+    },
+    {
+     "id": "pilot-B1-S2-Q07-R1",
+     "sarcina": "Q07",
+     "sufix": "S2",
+     "seed": 1351630000
+    },
+    {
+     "id": "pilot-B1-S1-F06-R1",
+     "sarcina": "F06",
+     "sufix": "S1",
+     "seed": 818850000
+    },
+    {
+     "id": "pilot-B1-S1-C03-R1",
+     "sarcina": "C03",
+     "sufix": "S1",
+     "seed": 619590000
+    },
+    {
+     "id": "pilot-B1-S2-F06-R1",
+     "sarcina": "F06",
+     "sufix": "S2",
+     "seed": 818850000
+    },
+    {
+     "id": "pilot-B1-S2-C09-R1",
+     "sarcina": "C09",
+     "sufix": "S2",
+     "seed": 1236170000
+    },
+    {
+     "id": "pilot-B1-S1-Q06-R1",
+     "sarcina": "Q06",
+     "sufix": "S1",
+     "seed": 1495070000
+    },
+    {
+     "id": "pilot-B1-S1-Q01-R1",
+     "sarcina": "Q01",
+     "sufix": "S1",
+     "seed": 542000000
+    },
+    {
+     "id": "pilot-B1-S1-C05-R1",
+     "sarcina": "C05",
+     "sufix": "S1",
+     "seed": 1558020000
+    },
+    {
+     "id": "pilot-B1-S1-C02-R1",
+     "sarcina": "C02",
+     "sufix": "S1",
+     "seed": 715720000
+    },
+    {
+     "id": "pilot-B1-S2-Q02-R1",
+     "sarcina": "Q02",
+     "sufix": "S2",
+     "seed": 426840000
+    },
+    {
+     "id": "pilot-B1-S2-Q03-R1",
+     "sarcina": "Q03",
+     "sufix": "S2",
+     "seed": 740010000
+    },
+    {
+     "id": "pilot-B1-S2-F07-R1",
+     "sarcina": "F07",
+     "sufix": "S2",
+     "seed": 829910000
+    },
+    {
+     "id": "pilot-B1-S1-C04-R1",
+     "sarcina": "C04",
+     "sufix": "S1",
+     "seed": 226760000
+    },
+    {
+     "id": "pilot-B1-S2-C02-R1",
+     "sarcina": "C02",
+     "sufix": "S2",
+     "seed": 715720000
+    },
+    {
+     "id": "pilot-B1-S2-F05-R1",
+     "sarcina": "F05",
+     "sufix": "S2",
+     "seed": 1096630000
+    },
+    {
+     "id": "pilot-B1-S1-F05-R1",
+     "sarcina": "F05",
+     "sufix": "S1",
+     "seed": 1096630000
+    },
+    {
+     "id": "pilot-B1-S1-C06-R1",
+     "sarcina": "C06",
+     "sufix": "S1",
+     "seed": 771740000
+    },
+    {
+     "id": "pilot-B1-S2-C06-R1",
+     "sarcina": "C06",
+     "sufix": "S2",
+     "seed": 771740000
+    },
+    {
+     "id": "pilot-B1-S2-Q04-R1",
+     "sarcina": "Q04",
+     "sufix": "S2",
+     "seed": 181900000
+    },
+    {
+     "id": "pilot-B1-S2-Q01-R1",
+     "sarcina": "Q01",
+     "sufix": "S2",
+     "seed": 542000000
+    }
+   ]
+  }
+ ]
+}
