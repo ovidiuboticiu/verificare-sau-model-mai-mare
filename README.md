@@ -4,9 +4,9 @@
 Two preregistered experiments on an ordinary laptop (Ryzen 7 5825U, 32 GB RAM, no dedicated GPU), with a small local file-reading agent and 25 short tasks scored by a deterministic oracle, without AI judges.
 
 - **Experiment 1** asked whether Qwen3 4B gains more from evidence-based self-verification (one retry) or from switching to Qwen3.5 9B. Under the preregistered rules the larger model won (D = −20.0 pp, 95% CI −36.0 to −4.0), but its advantage came almost entirely from output format: the 4B model often omitted the required “RASPUNS:” prefix while giving a correct value. Report: [rezultate/raport_verificare_sau_model_mai_mare.pdf](rezultate/raport_verificare_sau_model_mai_mare.pdf).
-- **Experiment 2** asked whether a deterministic, code-based format check (no extra model call, one retry) closes that gap, compared with LLM verification and with the larger model. With a rewritten prompt suffix the 4B model omitted the prefix in only 6 of 75 runs. The primary comparison was inconclusive (D = +2.7 pp, 95% CI −17.3 to +22.7); the format-check variant was cheaper per success (time ratio 0.53, 95% CI 0.33 to 0.84). Without any verification the two models were already level. Report: [experiment-2/rezultate/raport_experiment_2.pdf](experiment-2/rezultate/raport_experiment_2.pdf).
+- **Experiment 2** asked whether a deterministic, code-based format check (no model call for the check itself; one retry when an error is detected) closes that gap, compared with LLM verification and with the larger model. With a rewritten prompt suffix the 4B model omitted the prefix in only 6 of 75 runs. The primary comparison was inconclusive (D = +2.7 pp, 95% CI −17.3 to +22.7); the format-check variant was cheaper per success (time ratio 0.53, 95% CI 0.33 to 0.84). Without any verification the two models had close observed success rates, although equivalence could not be established. Report: [experiment-2/rezultate/raport_experiment_2.pdf](experiment-2/rezultate/raport_experiment_2.pdf).
 
-Taken together: the “larger model wins” verdict of Experiment 1 did not recur with a clean prompt. Whether the prompt suffix caused the difference was not tested and remains a hypothesis. *Status: both experiments completed.*
+Taken together: the “larger model wins” verdict of Experiment 1 did not recur with the revised question suffix. Whether the prompt suffix caused the difference was not tested and remains a hypothesis. *Status: both experiments completed.*
 
 ---
 
@@ -40,7 +40,7 @@ Avantajul a venit însă aproape în întregime din **formatul răspunsului**: 4
 
 ## Experimentul 2, pe scurt
 
-Experimentul 2 a pornit de la această constatare: **o verificare deterministă a formatului, făcută prin cod, fără niciun apel suplimentar la model, închide diferența dintre 4B și 9B?** Fiecare rulare a dat trei rezultate din același punct de plecare: agentul simplu (H0), agentul cu verificarea formatului (HF) și agentul cu verificarea prin LLM din experimentul 1 (HV). Sufixul întrebării a fost rescris, cu fiecare exemplu în forma exactă cerută.
+Experimentul 2 a pornit de la această constatare: **o verificare deterministă a formatului, făcută prin cod (fără apelarea unui model pentru verificarea propriu-zisă), cu o singură reîncercare atunci când este detectată o eroare, închide diferența dintre 4B și 9B?** Fiecare rulare a dat trei rezultate din același punct de plecare: agentul simplu (H0), agentul cu verificarea formatului (HF) și agentul cu verificarea prin LLM din experimentul 1 (HV). Sufixul întrebării a fost rescris, cu fiecare exemplu în forma exactă cerută.
 
 | Condiția | Reușite din 75 | p (%) | Pe conținut (%) | Timp pe reușită (s) |
 |---|---|---|---|---|
@@ -51,10 +51,10 @@ Experimentul 2 a pornit de la această constatare: **o verificare deterministă 
 | 9B + verificarea formatului | 33 | 44,0 | 46,7 | 64,8 |
 | 9B + verificare prin LLM | 36 | 48,0 | 50,7 | 94,5 |
 
-- Comparația principală, D = p(4B + verificarea formatului) − p(9B) = +2,7 pp (IC 95% −17,3 … +22,7): **neconcludent**. Verdictul „modelul mai mare câștigă” era accesibil la acest volum și nu a apărut; echivalența nu putea fi demonstrată cu 25 de sarcini (anunțat dinainte).
+- Comparația principală, D = p(4B + verificarea formatului) − p(9B) = +2,7 pp (IC 95% −17,3 … +22,7): **neconcludent**. Verdictul „modelul mai mare câștigă” era accesibil la acest volum și nu a apărut; echivalența nu era, după estimarea făcută dinainte, accesibilă cu 25 de sarcini.
 - Costul în timp: varianta cu verificarea formatului a fost **mai ieftină pe reușită** (R = 0,53, IC 95% 0,33 … 0,84). Cu reușita neconcludentă, regulile nu dau o recomandare practică.
 - Comparațiile secundare (pe conținut; verificarea formatului față de verificarea prin LLM la 4B): ambele neconcludente, cu estimarea 0,0 pp.
-- Cu sufixul nou, 4B a omis prefixul doar în 6 din 75 de rulări; verificarea formatului le-a reparat pe toate cele cu valoare corectă și nu a stricat niciun răspuns. Fără nicio verificare, cele două modele au ieșit practic la egalitate.
+- Cu sufixul nou, 4B a omis prefixul doar în 6 din 75 de rulări; verificarea formatului a adăugat prefixul în toate cele 6 cazuri (3 au devenit reușite) și nu a stricat niciun răspuns, dar nu a remediat cele 2 omisiuni ale lui 9B. Fără nicio verificare, cele două modele au obținut rate de reușită observate apropiate, fără ca datele să permită demonstrarea echivalenței lor.
 
 Comparația dintre cele două experimente este **exploratorie**: între ele s-au schimbat sufixul, seed-urile și ziua rulării. Ideea că sufixul experimentului 1 a provocat omisiunile rămâne o ipoteză, de testat printr-un experiment care variază doar sufixul. Detaliile, limitele și lecțiile de proces sunt în raport.
 
