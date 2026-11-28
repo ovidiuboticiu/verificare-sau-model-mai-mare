@@ -1,23 +1,31 @@
 # Verificare sau model mai mare?
 
 **Summary (English, AI-assisted translation; the Romanian text is authoritative).**
-On an ordinary laptop (Ryzen 7 5825U, 32 GB RAM, no dedicated GPU), does a small local agent (Qwen3 4B) gain more from one harness improvement — evidence-based self-verification with a single retry — or from switching to a larger model (Qwen3.5 9B)? A 2 × 2 experiment, with 25 short file-reading and calculation tasks checked automatically, without AI judges; 150 runs, each yielding both the baseline and the verified result. We measure success rate and time per success, with symmetric decision rules fixed before data collection.
+Two preregistered experiments on an ordinary laptop (Ryzen 7 5825U, 32 GB RAM, no dedicated GPU), with a small local file-reading agent and 25 short tasks scored by a deterministic oracle, without AI judges.
 
-**Result.** Success rates: 13.3% (4B), 14.7% (4B + verification), 34.7% (9B), 36.0% (9B + verification). Under the preregistered rules the larger model wins (D = −20.0 pp, 95% CI −36.0 to −4.0) and is cheaper per success. However, its advantage came almost entirely from output-format compliance: the 4B model often omitted the required “RASPUNS:” prefix while giving a correct value. In an exploratory re-scoring without that requirement the comparison is inconclusive (D = +10.7 pp, 95% CI −10.7 to +30.7). Self-verification by the same model, seeing only the cited lines, added one success per model. Full report (Romanian, with an English abstract): [rezultate/raport_verificare_sau_model_mai_mare.pdf](rezultate/raport_verificare_sau_model_mai_mare.pdf). *Status: completed.*
+- **Experiment 1** asked whether Qwen3 4B gains more from evidence-based self-verification (one retry) or from switching to Qwen3.5 9B. Under the preregistered rules the larger model won (D = −20.0 pp, 95% CI −36.0 to −4.0), but its advantage came almost entirely from output format: the 4B model often omitted the required “RASPUNS:” prefix while giving a correct value. Report: [rezultate/raport_verificare_sau_model_mai_mare.pdf](rezultate/raport_verificare_sau_model_mai_mare.pdf).
+- **Experiment 2** asked whether a deterministic, code-based format check (no extra model call, one retry) closes that gap, compared with LLM verification and with the larger model. With a rewritten prompt suffix the 4B model omitted the prefix in only 6 of 75 runs. The primary comparison was inconclusive (D = +2.7 pp, 95% CI −17.3 to +22.7); the format-check variant was cheaper per success (time ratio 0.53, 95% CI 0.33 to 0.84). Without any verification the two models were already level. Report: [experiment-2/rezultate/raport_experiment_2.pdf](experiment-2/rezultate/raport_experiment_2.pdf).
+
+Taken together: the “larger model wins” verdict of Experiment 1 did not recur with a clean prompt. Whether the prompt suffix caused the difference was not tested and remains a hypothesis. *Status: both experiments completed.*
 
 ---
 
 ## Despre ce este
 
-Pornim de la un model mic (Qwen3 4B) cu un agent simplu. Ce aduce mai mult: o verificare a răspunsului pe dovezi, cu o singură reîncercare, sau trecerea la un model mai mare (Qwen3.5 9B)? Și cu ce cost în timp?
+Pornim de la un model mic (Qwen3 4B) cu un agent simplu care citește fișiere text și răspunde cu citare. Ce aduce mai mult: o verificare a răspunsului sau trecerea la un model mai mare (Qwen3.5 9B)? Și cu ce cost în timp?
 
-Experimentul rulează local, în LM Studio, pe un laptop obișnuit. Folosește 25 de sarcini scurte: navigare între fișiere, calcule și răspunsuri cu citare. Fiecare răspuns este verificat automat, fără evaluatori AI. Regulile de decizie sunt fixate înainte de rulare și sunt simetrice.
+Experimentele rulează local, în LM Studio, pe un laptop obișnuit, doar pe CPU. Folosesc aceleași 25 de sarcini scurte: navigare între fișiere, calcule și răspunsuri cu citare. Fiecare răspuns este verificat automat, fără evaluatori AI. Regulile de decizie sunt fixate înainte de rulare și sunt simetrice.
 
-- Protocolul complet (înghețat): [PROTOCOL.md](PROTOCOL.md)
-- Raportul final: [rezultate/raport_verificare_sau_model_mai_mare.pdf](rezultate/raport_verificare_sau_model_mai_mare.pdf)
-- Stare: **încheiat** — auditat, pilotat, înghețat (tag `v1.0-inghetat`), rulat (150/150 rulări valide) și analizat
+| | Experimentul 1 | Experimentul 2 |
+|---|---|---|
+| Întrebarea | verificare pe dovezi (prin LLM) sau model mai mare? | verificare a formatului prin cod, verificare prin LLM sau model mai mare? |
+| Unde | rădăcina repo-ului | folderul [`experiment-2/`](experiment-2/) |
+| Protocol | [PROTOCOL.md](PROTOCOL.md) | [experiment-2/PROTOCOL.md](experiment-2/PROTOCOL.md) |
+| Raport | [rezultate/raport_verificare_sau_model_mai_mare.pdf](rezultate/raport_verificare_sau_model_mai_mare.pdf) | [experiment-2/rezultate/raport_experiment_2.pdf](experiment-2/rezultate/raport_experiment_2.pdf) |
+| Versiunea înghețată | tag `v1.0-inghetat` | tag `v2.0-inghetat` |
+| Stare | încheiat (150/150 rulări valide) | încheiat (150/150 rulări valide) |
 
-## Rezultatul pe scurt
+## Experimentul 1, pe scurt
 
 | Condiția | Reușite din 75 | p (%) | Timp pe reușită (s) |
 |---|---|---|---|
@@ -28,44 +36,61 @@ Experimentul rulează local, în LM Studio, pe un laptop obișnuit. Folosește 2
 
 Conform regulilor fixate dinainte, **modelul mai mare câștigă**: D = p(4B + verificare) − p(9B) = −20,0 puncte procentuale (IC 95% −36,0 … −4,0), iar o reușită costă mai puțin timp cu 9B.
 
-Avantajul a venit însă aproape în întregime din **formatul răspunsului**: 4B a omis des prefixul cerut „RASPUNS:”, deși valoarea era corectă. Într-o analiză exploratorie, fără această cerință, comparația devine neconcludentă (D = +10,7 pp, IC 95% −10,7 … +30,7). Omisiunea a crescut după corectura de formulare de după pilot, care nu a mai fost pilotată. Verificarea făcută de același model, pe baza liniilor citate, a adus câte o singură reușită la fiecare model. Detaliile, limitele și lecțiile sunt în raport.
+Avantajul a venit însă aproape în întregime din **formatul răspunsului**: 4B a omis prefixul cerut „RASPUNS:” în 35 din 75 de rulări, deși valoarea era adesea corectă. Într-o analiză exploratorie, fără această cerință, comparația devine neconcludentă (D = +10,7 pp, IC 95% −10,7 … +30,7). Omisiunea a crescut după corectura de formulare de după pilot, care nu a mai fost pilotată. Verificarea făcută de același model, pe baza liniilor citate, a adus câte o singură reușită la fiecare model.
+
+## Experimentul 2, pe scurt
+
+Experimentul 2 a pornit de la această constatare: **o verificare deterministă a formatului, făcută prin cod, fără niciun apel suplimentar la model, închide diferența dintre 4B și 9B?** Fiecare rulare a dat trei rezultate din același punct de plecare: agentul simplu (H0), agentul cu verificarea formatului (HF) și agentul cu verificarea prin LLM din experimentul 1 (HV). Sufixul întrebării a fost rescris, cu fiecare exemplu în forma exactă cerută.
+
+| Condiția | Reușite din 75 | p (%) | Pe conținut (%) | Timp pe reușită (s) |
+|---|---|---|---|---|
+| 4B, agent simplu | 32 | 42,7 | 46,7 | 36,6 |
+| 4B + verificarea formatului | 35 | 46,7 | 46,7 | 34,3 |
+| 4B + verificare prin LLM | 35 | 46,7 | 50,7 | 63,3 |
+| 9B, agent simplu | 33 | 44,0 | 46,7 | 64,3 |
+| 9B + verificarea formatului | 33 | 44,0 | 46,7 | 64,8 |
+| 9B + verificare prin LLM | 36 | 48,0 | 50,7 | 94,5 |
+
+- Comparația principală, D = p(4B + verificarea formatului) − p(9B) = +2,7 pp (IC 95% −17,3 … +22,7): **neconcludent**. Verdictul „modelul mai mare câștigă” era accesibil la acest volum și nu a apărut; echivalența nu putea fi demonstrată cu 25 de sarcini (anunțat dinainte).
+- Costul în timp: varianta cu verificarea formatului a fost **mai ieftină pe reușită** (R = 0,53, IC 95% 0,33 … 0,84). Cu reușita neconcludentă, regulile nu dau o recomandare practică.
+- Comparațiile secundare (pe conținut; verificarea formatului față de verificarea prin LLM la 4B): ambele neconcludente, cu estimarea 0,0 pp.
+- Cu sufixul nou, 4B a omis prefixul doar în 6 din 75 de rulări; verificarea formatului le-a reparat pe toate cele cu valoare corectă și nu a stricat niciun răspuns. Fără nicio verificare, cele două modele au ieșit practic la egalitate.
+
+Comparația dintre cele două experimente este **exploratorie**: între ele s-au schimbat sufixul, seed-urile și ziua rulării. Ideea că sufixul experimentului 1 a provocat omisiunile rămâne o ipoteză, de testat printr-un experiment care variază doar sufixul. Detaliile, limitele și lecțiile de proces sunt în raport.
 
 ## Ce conține repo-ul
 
-- `scripts/` — agentul, oracolul, planul, rularea, verificarea integrității și analiza (înghețate; hash-uri în `scripts/SHA256SUMS`)
+**Experimentul 1** (la rădăcină, înghețat):
+
+- `scripts/` — agentul, oracolul, planul, rularea, verificarea integrității și analiza (hash-uri în `scripts/SHA256SUMS`)
 - `data/` — sarcinile, planurile și datele brute: `pilot_rulari.jsonl`, `rulari.jsonl`, `sesiuni.jsonl`
-- `rezultate/` — `rezultate.json`, `rezumat.md`, rezumatul pilotului, raportul PDF și, separat, analiza de sensibilitate exploratorie (`rezultate/sensibilitate/`, neînghețată, decisă după vederea datelor)
+- `rezultate/` — `rezultate.json`, `rezumat.md`, rezumatul pilotului, raportul PDF și, separat, analiza de sensibilitate exploratorie (`rezultate/sensibilitate/`, decisă după vederea datelor)
+
+**Experimentul 2** (folderul `experiment-2/`, înghețat):
+
+- `scripts/` — rularea ramificată (H0, HF, HV), verificarea formatului, scorările, planurile, verificarea integrității, analiza și testele automate (hash-uri în `experiment-2/scripts/SHA256SUMS`). Agentul, oracolul și sarcinile experimentului 1 sunt importate, nu copiate, și verificate prin SHA-256 înainte de fiecare sesiune.
+- `data/` — sarcinile cu sufixul nou, planurile și datele brute ale pilotului, mini-pilotului și rulării principale
+- `rezultate/` — `rezultate.json`, `rezumat.md`, `raspunsuri.md` (toate răspunsurile, pentru citirea manuală), rapoartele pilotului și mini-pilotului și raportul PDF
+- `raport/` — sursa raportului și șablonul (pandoc + xelatex, font Tinos)
 
 ## Cum se rulează (Windows, PowerShell)
 
-Ai nevoie de Python 3.10+ și LM Studio cu serverul local pornit (port 1234). Nu sunt necesare biblioteci externe. Toate comenzile se dau din folderul repo-ului.
+Ai nevoie de Python 3.10+ și LM Studio cu serverul local pornit (port 1234). Nu sunt necesare biblioteci externe. Toate comenzile se dau din rădăcina repo-ului. Comenzile complete, cu ordinea pașilor, sunt în fiecare protocol: [PROTOCOL.md](PROTOCOL.md) pentru experimentul 1 și [experiment-2/PROTOCOL.md](experiment-2/PROTOCOL.md), secțiunea 15, pentru experimentul 2.
 
 ```powershell
-# 1. Testele automate (fără LM Studio) – trebuie să treacă înainte de pilot
+# Testele automate (fără LM Studio)
 python -m unittest discover -s scripts -p "test_*.py"
+python -m unittest discover -s experiment-2\scripts -p "test_*.py"
 
-# 2. Pilotul (50 de rulări, nu intră în analiză) și rezumatul lui
-python scripts\ruleaza.py --faza pilot
-python scripts\analiza.py --pilot
-
-# 3. Înghețarea (o singură dată, după corectura unică) – apoi tag Git v1.0-inghetat
-python scripts\verifica.py hash --scrie
-
-# 4. Rularea principală, pe sesiuni (se reia automat de unde a rămas)
+# Verificarea versiunilor înghețate
 python scripts\verifica.py hash
-python scripts\ruleaza.py --faza principal
-
-# 5. Analiza – o singură dată, după ce planul este complet
-python scripts\analiza.py
-
-# 6. Analiza de sensibilitate exploratorie (fără cerința prefixului)
-python rezultate\sensibilitate\analiza_sensibilitate.py
+python experiment-2\scripts\verifica2.py hash
 ```
 
 Atenție la PowerShell: un click în fereastră (QuickEdit) pune rularea pe pauză până apeși o tastă. O sesiune se oprește în siguranță cu Ctrl+C; rularea în curs se reface la sesiunea următoare, cu același seed.
 
 ## Autor și mod de lucru
 
-Ovidiu Boticiu, cercetare independentă **asistată de AI**. Întrebarea, deciziile și rularea sunt ale autorului. Claude a construit protocolul, codul, analiza și raportul, iar auditul unic, înainte de rulare, a fost făcut de Codex.
+Ovidiu Boticiu, cercetător independent. Cercetarea este **realizată cu AI, nu de AI**: întrebările, deciziile, aprobarea corecturilor, rularea și interpretarea rezultatelor aparțin autorului. Claude (Anthropic) a construit protocoalele, codul, analizele și rapoartele, la cererea și sub controlul autorului. Auditul unic dinaintea fiecărui experiment a fost făcut de Codex (OpenAI).
 
-Agentul de bază (`scripts/agent_v0_1_original.py`) este o copie fidelă a agentului v0.1 al autorului, dintr-un proiect anterior. Este inclus integral, ca experimentul să poată fi reprodus doar din acest repo.
+Agentul de bază (`scripts/agent_v0_1_original.py`) este o copie fidelă a agentului v0.1 al autorului, dintr-un proiect anterior. Este inclus integral, ca experimentele să poată fi reproduse doar din acest repo.
