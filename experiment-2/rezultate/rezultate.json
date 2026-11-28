@@ -1,0 +1,630 @@
+{
+ "partial": false,
+ "stare_plan": {
+  "valida": 150,
+  "invalida_definitiv": 0,
+  "de_reluat": 0,
+  "neinceputa": 0
+ },
+ "invalide_definitiv_procent": 0.0,
+ "afectat_de_infrastructura": false,
+ "excluse_pe_model": {
+  "4B": {
+   "planificate": 75,
+   "valide": 75,
+   "invalide_definitiv": 0,
+   "lipsa": 0
+  },
+  "9B": {
+   "planificate": 75,
+   "valide": 75,
+   "invalide_definitiv": 0,
+   "lipsa": 0
+  }
+ },
+ "celule": {
+  "4B-H0": {
+   "n": 75,
+   "reusite": 32,
+   "p_procent": 42.667,
+   "reusite_continut": 35,
+   "pc_procent": 46.667,
+   "T_s_per_reusita": 36.564
+  },
+  "4B-HF": {
+   "n": 75,
+   "reusite": 35,
+   "p_procent": 46.667,
+   "reusite_continut": 35,
+   "pc_procent": 46.667,
+   "T_s_per_reusita": 34.254
+  },
+  "4B-HV": {
+   "n": 75,
+   "reusite": 35,
+   "p_procent": 46.667,
+   "reusite_continut": 38,
+   "pc_procent": 50.667,
+   "T_s_per_reusita": 63.313
+  },
+  "9B-H0": {
+   "n": 75,
+   "reusite": 33,
+   "p_procent": 44.0,
+   "reusite_continut": 35,
+   "pc_procent": 46.667,
+   "T_s_per_reusita": 64.291
+  },
+  "9B-HF": {
+   "n": 75,
+   "reusite": 33,
+   "p_procent": 44.0,
+   "reusite_continut": 35,
+   "pc_procent": 46.667,
+   "T_s_per_reusita": 64.757
+  },
+  "9B-HV": {
+   "n": 75,
+   "reusite": 36,
+   "p_procent": 48.0,
+   "reusite_continut": 38,
+   "pc_procent": 50.667,
+   "T_s_per_reusita": 94.471
+  }
+ },
+ "masuri": {
+  "D": 2.667,
+  "R": 0.533,
+  "Dc": 0.0,
+  "E": 0.0,
+  "D_HV": 2.667,
+  "efect_F_4B": 4.0,
+  "efect_F_9B": 0.0,
+  "efect_V_4B": 4.0,
+  "efect_V_9B": 4.0,
+  "efect_model_H0": 1.333,
+  "efect_model_H0_continut": 0.0
+ },
+ "ic95": {
+  "D": [
+   -17.333,
+   22.667
+  ],
+  "R": [
+   0.326,
+   0.839
+  ],
+  "Dc": [
+   -18.667,
+   18.667
+  ],
+  "E": [
+   -13.333,
+   12.0
+  ],
+  "D_HV": [
+   -16.0,
+   21.333
+  ],
+  "efect_F_4B": [
+   0.0,
+   12.0
+  ],
+  "efect_F_9B": [
+   0.0,
+   0.0
+  ],
+  "efect_V_4B": [
+   -4.0,
+   14.667
+  ],
+  "efect_V_9B": [
+   -5.333,
+   14.667
+  ],
+  "efect_model_H0": [
+   -17.333,
+   20.0
+  ],
+  "efect_model_H0_continut": [
+   -18.667,
+   18.667
+  ]
+ },
+ "extrageri_nedefinite": {
+  "D": 0,
+  "R": 0,
+  "Dc": 0,
+  "E": 0,
+  "D_HV": 0,
+  "efect_F_4B": 0,
+  "efect_F_9B": 0,
+  "efect_V_4B": 0,
+  "efect_V_9B": 0,
+  "efect_model_H0": 0,
+  "efect_model_H0_continut": 0
+ },
+ "statut": {
+  "D": "principala",
+  "R": "principala (timp)",
+  "Dc": "secundara confirmatorie",
+  "E": "secundara confirmatorie",
+  "restul": "descriptiv"
+ },
+ "verdicte": {
+  "D": {
+   "verdict": "neconcludent",
+   "opus": "Regula, in ordine: (1) echivalenta, (2) limita inferioara > 0, (3) limita superioara < 0, (4) altfel neconcludent. IC observat [-17.3, +22.7] -> 'neconcludent'. 'practic echivalente: verificarea formatului inchide diferenta' ar fi cerut IC complet in (-10, +10), adica limita inferioara > -10 si limita superioara < +10; 'verificarea formatului castiga' ar fi cerut limita inferioara > 0 si, pentru ca echivalenta are prioritate, limita superioara >= +10; 'modelul mai mare castiga' ar fi cerut limita superioara < 0 si, pentru ca echivalenta are prioritate, limita inferioara <= -10.",
+   "sarcini_necesare_orientativ": 186
+  },
+  "Dc": {
+   "verdict": "neconcludent",
+   "opus": "Regula, in ordine: (1) echivalenta, (2) limita inferioara > 0, (3) limita superioara < 0, (4) altfel neconcludent. IC observat [-18.7, +18.7] -> 'neconcludent'. 'practic echivalente pe continut' ar fi cerut IC complet in (-10, +10), adica limita inferioara > -10 si limita superioara < +10; '4B cu verificarea formatului castiga pe continut' ar fi cerut limita inferioara > 0 si, pentru ca echivalenta are prioritate, limita superioara >= +10; 'modelul mai mare castiga pe continut' ar fi cerut limita superioara < 0 si, pentru ca echivalenta are prioritate, limita inferioara <= -10.",
+   "sarcini_necesare_orientativ": 88
+  },
+  "E": {
+   "verdict": "neconcludent",
+   "opus": "Regula, in ordine: (1) echivalenta, (2) limita inferioara > 0, (3) limita superioara < 0, (4) altfel neconcludent. IC observat [-13.3, +12.0] -> 'neconcludent'. 'practic echivalente' ar fi cerut IC complet in (-10, +10), adica limita inferioara > -10 si limita superioara < +10; 'verificarea formatului castiga' ar fi cerut limita inferioara > 0 si, pentru ca echivalenta are prioritate, limita superioara >= +10; 'verificarea prin LLM castiga' ar fi cerut limita superioara < 0 si, pentru ca echivalenta are prioritate, limita inferioara <= -10.",
+   "sarcini_necesare_orientativ": 41
+  },
+  "R": {
+   "verdict": "verificarea formatului este mai ieftina pe reusita",
+   "opus": "R = 0.53, IC = [0.33, 0.84] -> 'verificarea formatului este mai ieftina pe reusita'. 'modelul mai mare mai ieftin' ar fi cerut R > 1 si IC complet peste 1; 'neconcludent' ar fi cerut un IC care contine 1."
+  }
+ },
+ "concluzie_practica": "Fara recomandare: se raporteaza estimarile.",
+ "tipuri_esec": {
+  "4B-H0": {
+   "format": {
+    "corect": 69,
+    "gresit": 6,
+    "fara_raspuns": 0
+   },
+   "continut": {
+    "corect": 35,
+    "valoare": 30,
+    "citare": 3,
+    "abtinere": 7,
+    "limita_pasi": 0
+   },
+   "fara_marcaj": 6,
+   "n": 75
+  },
+  "4B-HF": {
+   "format": {
+    "corect": 75,
+    "gresit": 0,
+    "fara_raspuns": 0
+   },
+   "continut": {
+    "corect": 35,
+    "valoare": 30,
+    "citare": 3,
+    "abtinere": 7,
+    "limita_pasi": 0
+   },
+   "fara_marcaj": 0,
+   "n": 75
+  },
+  "4B-HV": {
+   "format": {
+    "corect": 69,
+    "gresit": 6,
+    "fara_raspuns": 0
+   },
+   "continut": {
+    "corect": 38,
+    "valoare": 21,
+    "citare": 1,
+    "abtinere": 15,
+    "limita_pasi": 0
+   },
+   "fara_marcaj": 6,
+   "n": 75
+  },
+  "9B-H0": {
+   "format": {
+    "corect": 69,
+    "gresit": 2,
+    "fara_raspuns": 4
+   },
+   "continut": {
+    "corect": 35,
+    "valoare": 18,
+    "citare": 3,
+    "abtinere": 15,
+    "limita_pasi": 4
+   },
+   "fara_marcaj": 2,
+   "n": 75
+  },
+  "9B-HF": {
+   "format": {
+    "corect": 69,
+    "gresit": 2,
+    "fara_raspuns": 4
+   },
+   "continut": {
+    "corect": 35,
+    "valoare": 18,
+    "citare": 3,
+    "abtinere": 15,
+    "limita_pasi": 4
+   },
+   "fara_marcaj": 2,
+   "n": 75
+  },
+  "9B-HV": {
+   "format": {
+    "corect": 69,
+    "gresit": 2,
+    "fara_raspuns": 4
+   },
+   "continut": {
+    "corect": 38,
+    "valoare": 22,
+    "citare": 0,
+    "abtinere": 11,
+    "limita_pasi": 4
+   },
+   "fara_marcaj": 2,
+   "n": 75
+  }
+ },
+ "verificare_format": {
+  "4B": {
+   "rulari": 75,
+   "cu_raspuns_h0": 75,
+   "declansari": 6,
+   "reincercari_cu_raspuns_nou": 6,
+   "raspuns_nou_cu_format_corect": 6,
+   "reparate (esec->reusita)": 3,
+   "stricate (reusita->esec)": 0,
+   "continut_schimbat_din_corect_in_gresit": 0,
+   "durata_medie_ramura_declansata_s": 4.8
+  },
+  "9B": {
+   "rulari": 75,
+   "cu_raspuns_h0": 71,
+   "declansari": 2,
+   "reincercari_cu_raspuns_nou": 2,
+   "raspuns_nou_cu_format_corect": 0,
+   "reparate (esec->reusita)": 0,
+   "stricate (reusita->esec)": 0,
+   "continut_schimbat_din_corect_in_gresit": 0,
+   "durata_medie_ramura_declansata_s": 7.7
+  }
+ },
+ "verificator_llm": {
+  "4B": {
+   "rulari": 75,
+   "verificari": 75,
+   "json_invalid": 0,
+   "respingeri": 33,
+   "respingeri_cu_raspuns_nou": 26,
+   "acceptari_ale_raspunsurilor_cu_format_gresit": 3,
+   "reparate (esec->reusita)": 5,
+   "stricate (reusita->esec)": 2
+  },
+  "9B": {
+   "rulari": 75,
+   "verificari": 71,
+   "json_invalid": 0,
+   "respingeri": 28,
+   "respingeri_cu_raspuns_nou": 28,
+   "acceptari_ale_raspunsurilor_cu_format_gresit": 2,
+   "reparate (esec->reusita)": 6,
+   "stricate (reusita->esec)": 3
+  }
+ },
+ "pe_familii_procent": {
+  "F": {
+   "4B-H0": 20.8,
+   "4B-HF": 33.3,
+   "4B-HV": 29.2,
+   "9B-H0": 12.5,
+   "9B-HF": 12.5,
+   "9B-HV": 29.2
+  },
+  "C": {
+   "4B-H0": 33.3,
+   "4B-HF": 33.3,
+   "4B-HV": 29.6,
+   "9B-H0": 33.3,
+   "9B-HF": 33.3,
+   "9B-HV": 25.9
+  },
+  "Q": {
+   "4B-H0": 75.0,
+   "4B-HF": 75.0,
+   "4B-HV": 83.3,
+   "9B-H0": 87.5,
+   "9B-HF": 87.5,
+   "9B-HV": 91.7
+  }
+ },
+ "pe_familii_continut_procent": {
+  "F": {
+   "4B-H0": 33.3,
+   "4B-HF": 33.3,
+   "4B-HV": 41.7,
+   "9B-H0": 12.5,
+   "9B-HF": 12.5,
+   "9B-HV": 29.2
+  },
+  "C": {
+   "4B-H0": 33.3,
+   "4B-HF": 33.3,
+   "4B-HV": 29.6,
+   "9B-H0": 33.3,
+   "9B-HF": 33.3,
+   "9B-HV": 25.9
+  },
+  "Q": {
+   "4B-H0": 75.0,
+   "4B-HF": 75.0,
+   "4B-HV": 83.3,
+   "9B-H0": 95.8,
+   "9B-HF": 95.8,
+   "9B-HV": 100.0
+  }
+ },
+ "pe_sarcini": {
+  "C01": {
+   "4B-H0": "3/3",
+   "4B-HF": "3/3",
+   "4B-HV": "2/3",
+   "9B-H0": "3/3",
+   "9B-HF": "3/3",
+   "9B-HV": "2/3",
+   "fara_observatii": [],
+   "neinformativa": false
+  },
+  "C02": {
+   "4B-H0": "0/3",
+   "4B-HF": "0/3",
+   "4B-HV": "0/3",
+   "9B-H0": "0/3",
+   "9B-HF": "0/3",
+   "9B-HV": "0/3",
+   "fara_observatii": [],
+   "neinformativa": true
+  },
+  "C03": {
+   "4B-H0": "2/3",
+   "4B-HF": "2/3",
+   "4B-HV": "2/3",
+   "9B-H0": "0/3",
+   "9B-HF": "0/3",
+   "9B-HV": "0/3",
+   "fara_observatii": [],
+   "neinformativa": false
+  },
+  "C04": {
+   "4B-H0": "3/3",
+   "4B-HF": "3/3",
+   "4B-HV": "3/3",
+   "9B-H0": "3/3",
+   "9B-HF": "3/3",
+   "9B-HV": "3/3",
+   "fara_observatii": [],
+   "neinformativa": true
+  },
+  "C05": {
+   "4B-H0": "0/3",
+   "4B-HF": "0/3",
+   "4B-HV": "0/3",
+   "9B-H0": "0/3",
+   "9B-HF": "0/3",
+   "9B-HV": "0/3",
+   "fara_observatii": [],
+   "neinformativa": true
+  },
+  "C06": {
+   "4B-H0": "0/3",
+   "4B-HF": "0/3",
+   "4B-HV": "0/3",
+   "9B-H0": "3/3",
+   "9B-HF": "3/3",
+   "9B-HV": "1/3",
+   "fara_observatii": [],
+   "neinformativa": false
+  },
+  "C07": {
+   "4B-H0": "0/3",
+   "4B-HF": "0/3",
+   "4B-HV": "0/3",
+   "9B-H0": "0/3",
+   "9B-HF": "0/3",
+   "9B-HV": "1/3",
+   "fara_observatii": [],
+   "neinformativa": false
+  },
+  "C08": {
+   "4B-H0": "1/3",
+   "4B-HF": "1/3",
+   "4B-HV": "1/3",
+   "9B-H0": "0/3",
+   "9B-HF": "0/3",
+   "9B-HV": "0/3",
+   "fara_observatii": [],
+   "neinformativa": false
+  },
+  "C09": {
+   "4B-H0": "0/3",
+   "4B-HF": "0/3",
+   "4B-HV": "0/3",
+   "9B-H0": "0/3",
+   "9B-HF": "0/3",
+   "9B-HV": "0/3",
+   "fara_observatii": [],
+   "neinformativa": true
+  },
+  "F01": {
+   "4B-H0": "0/3",
+   "4B-HF": "0/3",
+   "4B-HV": "0/3",
+   "9B-H0": "0/3",
+   "9B-HF": "0/3",
+   "9B-HV": "0/3",
+   "fara_observatii": [],
+   "neinformativa": true
+  },
+  "F02": {
+   "4B-H0": "0/3",
+   "4B-HF": "0/3",
+   "4B-HV": "0/3",
+   "9B-H0": "0/3",
+   "9B-HF": "0/3",
+   "9B-HV": "0/3",
+   "fara_observatii": [],
+   "neinformativa": true
+  },
+  "F03": {
+   "4B-H0": "0/3",
+   "4B-HF": "0/3",
+   "4B-HV": "0/3",
+   "9B-H0": "0/3",
+   "9B-HF": "0/3",
+   "9B-HV": "0/3",
+   "fara_observatii": [],
+   "neinformativa": true
+  },
+  "F04": {
+   "4B-H0": "2/3",
+   "4B-HF": "2/3",
+   "4B-HV": "2/3",
+   "9B-H0": "3/3",
+   "9B-HF": "3/3",
+   "9B-HV": "3/3",
+   "fara_observatii": [],
+   "neinformativa": false
+  },
+  "F05": {
+   "4B-H0": "0/3",
+   "4B-HF": "0/3",
+   "4B-HV": "0/3",
+   "9B-H0": "0/3",
+   "9B-HF": "0/3",
+   "9B-HV": "0/3",
+   "fara_observatii": [],
+   "neinformativa": true
+  },
+  "F06": {
+   "4B-H0": "3/3",
+   "4B-HF": "3/3",
+   "4B-HV": "2/3",
+   "9B-H0": "0/3",
+   "9B-HF": "0/3",
+   "9B-HV": "0/3",
+   "fara_observatii": [],
+   "neinformativa": false
+  },
+  "F07": {
+   "4B-H0": "0/3",
+   "4B-HF": "3/3",
+   "4B-HV": "0/3",
+   "9B-H0": "0/3",
+   "9B-HF": "0/3",
+   "9B-HV": "1/3",
+   "fara_observatii": [],
+   "neinformativa": false
+  },
+  "F08": {
+   "4B-H0": "0/3",
+   "4B-HF": "0/3",
+   "4B-HV": "3/3",
+   "9B-H0": "0/3",
+   "9B-HF": "0/3",
+   "9B-HV": "3/3",
+   "fara_observatii": [],
+   "neinformativa": false
+  },
+  "Q01": {
+   "4B-H0": "3/3",
+   "4B-HF": "3/3",
+   "4B-HV": "3/3",
+   "9B-H0": "3/3",
+   "9B-HF": "3/3",
+   "9B-HV": "3/3",
+   "fara_observatii": [],
+   "neinformativa": true
+  },
+  "Q02": {
+   "4B-H0": "0/3",
+   "4B-HF": "0/3",
+   "4B-HV": "0/3",
+   "9B-H0": "3/3",
+   "9B-HF": "3/3",
+   "9B-HV": "3/3",
+   "fara_observatii": [],
+   "neinformativa": false
+  },
+  "Q03": {
+   "4B-H0": "0/3",
+   "4B-HF": "0/3",
+   "4B-HV": "2/3",
+   "9B-H0": "3/3",
+   "9B-HF": "3/3",
+   "9B-HV": "3/3",
+   "fara_observatii": [],
+   "neinformativa": false
+  },
+  "Q04": {
+   "4B-H0": "3/3",
+   "4B-HF": "3/3",
+   "4B-HV": "3/3",
+   "9B-H0": "3/3",
+   "9B-HF": "3/3",
+   "9B-HV": "3/3",
+   "fara_observatii": [],
+   "neinformativa": true
+  },
+  "Q05": {
+   "4B-H0": "3/3",
+   "4B-HF": "3/3",
+   "4B-HV": "3/3",
+   "9B-H0": "3/3",
+   "9B-HF": "3/3",
+   "9B-HV": "3/3",
+   "fara_observatii": [],
+   "neinformativa": true
+  },
+  "Q06": {
+   "4B-H0": "3/3",
+   "4B-HF": "3/3",
+   "4B-HV": "3/3",
+   "9B-H0": "3/3",
+   "9B-HF": "3/3",
+   "9B-HV": "3/3",
+   "fara_observatii": [],
+   "neinformativa": true
+  },
+  "Q07": {
+   "4B-H0": "3/3",
+   "4B-HF": "3/3",
+   "4B-HV": "3/3",
+   "9B-H0": "3/3",
+   "9B-HF": "3/3",
+   "9B-HV": "3/3",
+   "fara_observatii": [],
+   "neinformativa": true
+  },
+  "Q08": {
+   "4B-H0": "3/3",
+   "4B-HF": "3/3",
+   "4B-HV": "3/3",
+   "9B-H0": "0/3",
+   "9B-HF": "0/3",
+   "9B-HV": "1/3",
+   "fara_observatii": [],
+   "neinformativa": false
+  }
+ },
+ "parametri": {
+  "iteratii": 10000,
+  "seed_bootstrap": 20261127,
+  "prag_pp": 10.0,
+  "unitate_reesantionare": "sarcina"
+ }
+}
