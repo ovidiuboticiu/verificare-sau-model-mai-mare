@@ -1,0 +1,433 @@
+{
+ "partial": false,
+ "stare_plan": {
+  "valida": 150,
+  "invalida_definitiv": 0,
+  "de_reluat": 0,
+  "neinceputa": 0
+ },
+ "jurnal_analizat": {
+  "sha256": "5254f4c79a730f1cec961685d70aad7a4d5ecb3a9be5c9447c09a967c2d83608",
+  "octeti": 305236
+ },
+ "invalide_definitiv_procent": 0.0,
+ "afectat_de_infrastructura": false,
+ "excluse_pe_sufix": {
+  "S1": {
+   "planificate": 75,
+   "valide": 75,
+   "invalide_definitiv": 0,
+   "lipsa": 0
+  },
+  "S2": {
+   "planificate": 75,
+   "valide": 75,
+   "invalide_definitiv": 0,
+   "lipsa": 0
+  }
+ },
+ "totaluri": {
+  "S1": {
+   "n": 75,
+   "omis": 36,
+   "cu_raspuns": 70,
+   "reusita": 9,
+   "continut": 29
+  },
+  "S2": {
+   "n": 75,
+   "omis": 6,
+   "cu_raspuns": 75,
+   "reusita": 32,
+   "continut": 35
+  }
+ },
+ "masuri": {
+  "dO": 40.0,
+  "dC": -8.0,
+  "dP": -30.667,
+  "dO_cu_raspuns": 43.429,
+  "O_cu_raspuns_S1": 51.429,
+  "O_cu_raspuns_S2": 8.0,
+  "O_S1": 48.0,
+  "O_S2": 8.0,
+  "pc_S1": 38.667,
+  "pc_S2": 46.667,
+  "p_S1": 12.0,
+  "p_S2": 42.667
+ },
+ "ic95": {
+  "dO": [
+   16.0,
+   64.0
+  ],
+  "dC": [
+   -22.667,
+   4.0
+  ],
+  "dP": [
+   -48.0,
+   -13.333
+  ],
+  "dO_cu_raspuns": [
+   21.803,
+   65.565
+  ],
+  "O_cu_raspuns_S1": [
+   31.343,
+   71.831
+  ],
+  "O_cu_raspuns_S2": [
+   0.0,
+   20.0
+  ],
+  "O_S1": [
+   28.0,
+   68.0
+  ],
+  "O_S2": [
+   0.0,
+   20.0
+  ],
+  "pc_S1": [
+   21.333,
+   57.333
+  ],
+  "pc_S2": [
+   28.0,
+   65.333
+  ],
+  "p_S1": [
+   0.0,
+   24.0
+  ],
+  "p_S2": [
+   24.0,
+   61.333
+  ]
+ },
+ "extrageri_nedefinite": {
+  "dO": 0,
+  "dC": 0,
+  "dP": 0,
+  "dO_cu_raspuns": 0,
+  "O_cu_raspuns_S1": 0,
+  "O_cu_raspuns_S2": 0,
+  "O_S1": 0,
+  "O_S2": 0,
+  "pc_S1": 0,
+  "pc_S2": 0,
+  "p_S1": 0,
+  "p_S2": 0
+ },
+ "statut": {
+  "dO": "principala",
+  "dC": "secundara confirmatorie",
+  "restul": "descriptiv"
+ },
+ "verdicte": {
+  "dO": {
+   "verdict": "sufixul experimentului 1 creste omisiunea prefixului",
+   "opus": "Regula, in ordine: (1) practic fara efect, (2) limita inferioara > 0, (3) limita superioara < 0, (4) altfel neconcludent. IC observat [+16.0, +64.0] -> 'sufixul experimentului 1 creste omisiunea prefixului'. 'practic fara efect: sufixul nu schimba relevant omisiunea prefixului' ar fi cerut IC complet in (-10, +10), adica limita inferioara > -10 si limita superioara < +10; 'sufixul experimentului 1 scade omisiunea prefixului' ar fi cerut limita superioara < 0 si, pentru ca echivalenta are prioritate, limita inferioara <= -10; 'neconcludent' ar fi cerut un IC care contine 0 si iese din (-10, +10).",
+   "sarcini_necesare_orientativ": null
+  },
+  "dC": {
+   "verdict": "neconcludent",
+   "opus": "Regula, in ordine: (1) practic fara efect, (2) limita inferioara > 0, (3) limita superioara < 0, (4) altfel neconcludent. IC observat [-22.7, +4.0] -> 'neconcludent'. 'practic fara efect asupra reusitei pe continut' ar fi cerut IC complet in (-10, +10), adica limita inferioara > -10 si limita superioara < +10; 'sufixul experimentului 1 creste reusita pe continut' ar fi cerut limita inferioara > 0 si, pentru ca echivalenta are prioritate, limita superioara >= +10; 'sufixul experimentului 1 scade reusita pe continut' ar fi cerut limita superioara < 0 si, pentru ca echivalenta are prioritate, limita inferioara <= -10.",
+   "sarcini_necesare_orientativ": 70
+  }
+ },
+ "perechi": {
+  "perechi": 75,
+  "ambele": 3,
+  "doar_S1": 33,
+  "doar_S2": 3,
+  "niciuna": 36
+ },
+ "tipuri_esec": {
+  "S1": {
+   "n": 75,
+   "format": {
+    "corect": 34,
+    "gresit": 36,
+    "fara_raspuns": 5
+   },
+   "fara_marcaj": 36,
+   "continut": {
+    "corect": 29,
+    "valoare": 36,
+    "citare": 5,
+    "abtinere": 0,
+    "limita_pasi": 5
+   },
+   "copieri_literale": 0
+  },
+  "S2": {
+   "n": 75,
+   "format": {
+    "corect": 69,
+    "gresit": 6,
+    "fara_raspuns": 0
+   },
+   "fara_marcaj": 6,
+   "continut": {
+    "corect": 35,
+    "valoare": 29,
+    "citare": 3,
+    "abtinere": 8,
+    "limita_pasi": 0
+   },
+   "copieri_literale": 0
+  }
+ },
+ "pe_familii": {
+  "F": {
+   "S1": {
+    "n": 24,
+    "omisiuni": 15,
+    "reusite_continut": 4
+   },
+   "S2": {
+    "n": 24,
+    "omisiuni": 6,
+    "reusite_continut": 9
+   }
+  },
+  "C": {
+   "S1": {
+    "n": 27,
+    "omisiuni": 9,
+    "reusite_continut": 10
+   },
+   "S2": {
+    "n": 27,
+    "omisiuni": 0,
+    "reusite_continut": 8
+   }
+  },
+  "Q": {
+   "S1": {
+    "n": 24,
+    "omisiuni": 12,
+    "reusite_continut": 15
+   },
+   "S2": {
+    "n": 24,
+    "omisiuni": 0,
+    "reusite_continut": 18
+   }
+  }
+ },
+ "pe_sarcini": {
+  "C01": {
+   "omis_S1": "0/3",
+   "omis_S2": "0/3",
+   "continut_S1": "3/3",
+   "continut_S2": "3/3",
+   "fara_observatii": [],
+   "neinformativa": true
+  },
+  "C02": {
+   "omis_S1": "0/3",
+   "omis_S2": "0/3",
+   "continut_S1": "0/3",
+   "continut_S2": "0/3",
+   "fara_observatii": [],
+   "neinformativa": true
+  },
+  "C03": {
+   "omis_S1": "3/3",
+   "omis_S2": "0/3",
+   "continut_S1": "2/3",
+   "continut_S2": "1/3",
+   "fara_observatii": [],
+   "neinformativa": false
+  },
+  "C04": {
+   "omis_S1": "3/3",
+   "omis_S2": "0/3",
+   "continut_S1": "3/3",
+   "continut_S2": "3/3",
+   "fara_observatii": [],
+   "neinformativa": false
+  },
+  "C05": {
+   "omis_S1": "3/3",
+   "omis_S2": "0/3",
+   "continut_S1": "2/3",
+   "continut_S2": "0/3",
+   "fara_observatii": [],
+   "neinformativa": false
+  },
+  "C06": {
+   "omis_S1": "0/3",
+   "omis_S2": "0/3",
+   "continut_S1": "0/3",
+   "continut_S2": "0/3",
+   "fara_observatii": [],
+   "neinformativa": true
+  },
+  "C07": {
+   "omis_S1": "0/3",
+   "omis_S2": "0/3",
+   "continut_S1": "0/3",
+   "continut_S2": "0/3",
+   "fara_observatii": [],
+   "neinformativa": true
+  },
+  "C08": {
+   "omis_S1": "0/3",
+   "omis_S2": "0/3",
+   "continut_S1": "0/3",
+   "continut_S2": "1/3",
+   "fara_observatii": [],
+   "neinformativa": true
+  },
+  "C09": {
+   "omis_S1": "0/3",
+   "omis_S2": "0/3",
+   "continut_S1": "0/3",
+   "continut_S2": "0/3",
+   "fara_observatii": [],
+   "neinformativa": true
+  },
+  "F01": {
+   "omis_S1": "3/3",
+   "omis_S2": "0/3",
+   "continut_S1": "0/3",
+   "continut_S2": "0/3",
+   "fara_observatii": [],
+   "neinformativa": false
+  },
+  "F02": {
+   "omis_S1": "0/3",
+   "omis_S2": "3/3",
+   "continut_S1": "0/3",
+   "continut_S2": "0/3",
+   "fara_observatii": [],
+   "neinformativa": false
+  },
+  "F03": {
+   "omis_S1": "3/3",
+   "omis_S2": "0/3",
+   "continut_S1": "0/3",
+   "continut_S2": "0/3",
+   "fara_observatii": [],
+   "neinformativa": false
+  },
+  "F04": {
+   "omis_S1": "0/3",
+   "omis_S2": "0/3",
+   "continut_S1": "0/3",
+   "continut_S2": "3/3",
+   "fara_observatii": [],
+   "neinformativa": true
+  },
+  "F05": {
+   "omis_S1": "0/3",
+   "omis_S2": "0/3",
+   "continut_S1": "0/3",
+   "continut_S2": "0/3",
+   "fara_observatii": [],
+   "neinformativa": true
+  },
+  "F06": {
+   "omis_S1": "3/3",
+   "omis_S2": "0/3",
+   "continut_S1": "1/3",
+   "continut_S2": "3/3",
+   "fara_observatii": [],
+   "neinformativa": false
+  },
+  "F07": {
+   "omis_S1": "3/3",
+   "omis_S2": "3/3",
+   "continut_S1": "3/3",
+   "continut_S2": "3/3",
+   "fara_observatii": [],
+   "neinformativa": true
+  },
+  "F08": {
+   "omis_S1": "3/3",
+   "omis_S2": "0/3",
+   "continut_S1": "0/3",
+   "continut_S2": "0/3",
+   "fara_observatii": [],
+   "neinformativa": false
+  },
+  "Q01": {
+   "omis_S1": "0/3",
+   "omis_S2": "0/3",
+   "continut_S1": "3/3",
+   "continut_S2": "3/3",
+   "fara_observatii": [],
+   "neinformativa": true
+  },
+  "Q02": {
+   "omis_S1": "0/3",
+   "omis_S2": "0/3",
+   "continut_S1": "0/3",
+   "continut_S2": "0/3",
+   "fara_observatii": [],
+   "neinformativa": true
+  },
+  "Q03": {
+   "omis_S1": "3/3",
+   "omis_S2": "0/3",
+   "continut_S1": "0/3",
+   "continut_S2": "0/3",
+   "fara_observatii": [],
+   "neinformativa": false
+  },
+  "Q04": {
+   "omis_S1": "3/3",
+   "omis_S2": "0/3",
+   "continut_S1": "3/3",
+   "continut_S2": "3/3",
+   "fara_observatii": [],
+   "neinformativa": false
+  },
+  "Q05": {
+   "omis_S1": "0/3",
+   "omis_S2": "0/3",
+   "continut_S1": "0/3",
+   "continut_S2": "3/3",
+   "fara_observatii": [],
+   "neinformativa": true
+  },
+  "Q06": {
+   "omis_S1": "0/3",
+   "omis_S2": "0/3",
+   "continut_S1": "3/3",
+   "continut_S2": "3/3",
+   "fara_observatii": [],
+   "neinformativa": true
+  },
+  "Q07": {
+   "omis_S1": "3/3",
+   "omis_S2": "0/3",
+   "continut_S1": "3/3",
+   "continut_S2": "3/3",
+   "fara_observatii": [],
+   "neinformativa": false
+  },
+  "Q08": {
+   "omis_S1": "3/3",
+   "omis_S2": "0/3",
+   "continut_S1": "3/3",
+   "continut_S2": "3/3",
+   "fara_observatii": [],
+   "neinformativa": false
+  }
+ },
+ "timp_mediu_pe_rulare_s": {
+  "S1": 14.4,
+  "S2": 13.2
+ },
+ "parametri": {
+  "iteratii": 10000,
+  "seed_bootstrap": 20261128,
+  "prag_pp": 10.0,
+  "unitate_reesantionare": "sarcina"
+ }
+}
