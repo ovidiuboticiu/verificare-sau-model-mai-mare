@@ -175,7 +175,7 @@ Analizele din această secțiune au fost fixate dinainte, dar fără regulă de 
 | 9B-HF | 2 | 35 | 18 | 3 | 15 | 4 |
 | 9B-HV | 2 | 38 | 22 | 0 | 11 | 4 |
 
-\noindent Formatul greșit înseamnă aici, în toate cazurile, lipsa marcajului „RASPUNS:”. Cele 4 rulări 9B ajunse la limita de pași au avut citări combinate pe care poarta de citare nu le acceptă (de exemplu `[facturi.txt:L1-L3,L5]`), aceeași greșeală ca în pilot și mini-pilot.
+\noindent Formatul greșit înseamnă aici, în toate cazurile, lipsa marcajului „RASPUNS:”. Cele 4 rulări 9B ajunse la limita de pași au avut citări combinate pe care poarta de citare nu le acceptă (de exemplu `[facturi.txt:L1-L3,L5]`), aceeași greșeală ca în pilot și mini-pilot; în toate patru, valoarea propusă era oricum greșită.
 
 **Familii de sarcini și sarcini individuale.** Fără verificare, 9B a fost mai bun la răspunsurile citate din documente (Q: 87,5% față de 75,0%), iar 4B la navigarea între fișiere (F: 20,8% față de 12,5%); la calcule, cele două modele au fost egale (C: 33,3%). Treisprezece din cele 25 de sarcini au fost neinformative, cu același rezultat în toate cele 6 celule: șase rezolvate de fiecare dată (C04, Q01, Q04–Q07) și șapte niciodată (C02, C05, C09, F01–F03, F05). Printre sarcinile informative, diferențele dintre modele au mers în ambele sensuri (de exemplu C06, Q02 și Q03 în favoarea lui 9B; C03, F06 și Q08 în favoarea lui 4B), ceea ce explică în parte lățimea intervalelor. Rezultatele pe fiecare sarcină sunt în Anexa A.
 
@@ -222,6 +222,17 @@ Dacă 4B ar fi omis prefixul la fel de des ca în experimentul 1, HF ar fi avut 
 ### 6.4 Lecții de proces
 
 Lista de verificare formulată după experimentul 1 a funcționat. Pilotul raportează acum tipurile de eșec, iar așa a fost găsit defectul exemplului de abținere. Corectura a fost urmată de un mini-pilot cu prag fixat dinainte, care a confirmat că a eliminat defectul fără o schimbare mare de comportament. Măsura pe conținut a fost înregistrată dinainte. Auditul extern a găsit probleme reale de infrastructură, care ar fi putut produce rezultate greșite în situații de întrerupere sau de date incomplete. O lecție nouă: un substituent abstract într-un exemplu („Ln”) poate fi copiat literal de un model mic, mai ales acolo unde modelul nu are o valoare reală de pus în locul lui.
+
+### 6.5 Întrebări deschise și direcții de cercetare
+
+Experimentul lasă câteva întrebări pe care datele de față le ridică, dar nu le pot rezolva. Le enumerăm în ordinea în care ni se par cele mai utile; niciuna nu a fost testată aici.
+
+1. **A cauzat sufixul omisiunea prefixului?** Comparația cu experimentul 1 (secțiunea 5) sugerează acest lucru, dar nu îl demonstrează. Un experiment mic ar putea răspunde direct: doar modelul 4B și agentul simplu, aceleași 25 de sarcini, sufixul experimentului 1 față de sufixul experimentului 2, măsurând omisiunea prefixului. Diferența observată între experimente este mare (35 față de 6 din 75), deci probabil ar ajunge același volum pentru un verdict definit.
+2. **De ce se abține modelul 9B la întrebări care au răspuns?** Abținerile au fost principalul tip de eșec al lui 9B (15 din 75 de rulări). Rămâne de aflat dacă le încurajează chiar instrucțiunea de abținere din sufix, de exemplu printr-o comparație cu și fără această frază.
+3. **Merită extinsă verificarea prin cod la sintaxa citărilor?** Toate rulările 9B ajunse la limita de pași au avut citări combinate pe care poarta de citare nu le acceptă, iar modelul a repetat aceeași citare până la limită. O verificare deterministă care să explice forma corectă a citării, nu doar a prefixului, ar transforma aceste rulări în răspunsuri evaluabile, la fel de ieftin ca HF. În datele de față câștigul ar fi fost doar de format: în toate cele 4 rulări valoarea era oricum greșită.
+4. **Ce face verificatorul LLM cu răspunsurile corecte?** La 4B, verificarea prin LLM a dublat abținerile (de la 7 la 15) și a stricat câteva răspunsuri corecte. Ar merita testat un verificator care vede fișierele întregi sau un verificator mai mare decât agentul.
+5. **Mărimea modelului, separat de generație.** Diferența dintre Qwen3 4B și Qwen3.5 9B amestecă numărul de parametri cu generația modelului. O comparație între două modele din aceeași generație (de exemplu Qwen3.5 4B și Qwen3.5 9B) ar izola mai bine efectul mărimii.
+6. **Sunt cele două modele echivalente?** Pentru un verdict de echivalență în ±10 pp ar fi nevoie de aproximativ 90–190 de sarcini, deci de sarcini noi, construite independent de rezultatele de până acum. Ar fi și un test al generalizării, nu doar al preciziei.
 
 \Needspace{6\baselineskip}
 
