@@ -1,6 +1,6 @@
 # Protocol — Experimentul 3: sufixul întrebării și omisiunea prefixului
 
-Stare: **după auditul unic** (commitul auditat `217b9c9`; constatările și corecturile în secțiunea 11); urmează pilotul. Se îngheață prin tagul Git `v3.0-inghetat`, după pilot și corectura unică. Istoricul modificărilor se vede în Git.
+Stare: **înghețat** (tag Git `v3.0-inghetat`), după auditul unic (commitul auditat `217b9c9`; secțiunea 11) și pilot, fără corectură (secțiunea 10.3); urmează rularea principală. Se îngheață prin tagul Git `v3.0-inghetat`, după pilot și corectura unică. Istoricul modificărilor se vede în Git.
 Repo: `ovidiuboticiu/verificare-sau-model-mai-mare` (privat până la finalul experimentului 3, apoi public). Experimentele 1 (rădăcina repo-ului, `v1.0-inghetat`) și 2 (`experiment-2/`, `v2.0-inghetat`) rămân înghețate și neatinse.
 Cercetare independentă, realizată cu AI, nu de AI: autorul pune întrebarea, ia deciziile și rulează experimentul; Claude construiește protocolul, codul, analiza și raportul; Codex face auditul unic.
 
@@ -212,6 +212,20 @@ După analiză, autorul citește manual răspunsurile (`experiment-3/rezultate/r
 După pilot este permisă **o singură** corectură. Ea poate atinge **doar codul, oracolul (în partea scrisă pentru experimentul 3) și infrastructura**. **Niciun text văzut de model nu se poate corecta**: sufixele sunt obiectul testului, iar promptul de sistem și corpul întrebărilor sunt cele din experimentele anterioare. Un defect găsit într-un astfel de text se raportează ca limită, nu se corectează. De aceea mini-pilotul (regula 6 a listei de verificare) nu se poate aplica în acest experiment. Măsurile, condițiile, sarcinile și regulile de decizie nu se schimbă după pilot.
 
 Riscul declarat al pilotului: el arată deja, pe o repetiție, cât omite 4B la fiecare sufix. Cum nimic din ce vede modelul nu se mai poate schimba, iar regula de decizie e fixată, informația nu poate influența designul.
+
+### 10.3 Rezultatul pilotului și decizia
+
+Pilotul (50 de rulări, 28 noiembrie 2026, 09:28–09:41 UTC, o singură sesiune) a avut 50 de rulări valide, fără erori de infrastructură și fără raționament; integritatea a trecut, iar raportul este final (planul încheiat). Fiecare verdict al oracolului a fost verificat de mână față de răspunsul corect, variante, unitățile interzise și liniile-cheie, și corespunde regulilor. Durata estimată a rulării principale: circa 37 de minute. Raportul complet: `experiment-3/rezultate/pilot/pilot.md`; datele: `experiment-3/data/pilot_rulari.jsonl`.
+
+Pe scurt (din 25, pe sufix): omisiuni S1 12, S2 2; reușite pe conținut S1 10, S2 12; limita de pași S1 1, S2 0; abțineri S1 0, S2 2; copieri literale 0 la ambele.
+
+Observații, fără corectură:
+
+- **Q02:** „7-10 zile lucrătoare” (răspuns corect 10) este „valoare”, pentru că oracolul ia primul număr. Este regula înghețată din experimentul 1, aplicată identic ambelor sufixe.
+- **Q05 cu S1 (limita de pași):** modelul a citit fișierul și a răspuns de patru ori `RASPUNS: NECUNOSCUT`, fără citare, respins de poarta de citare. Este un comportament al modelului sub instrucțiunea de abținere din S1, deci parte din obiectul testului; nu se poate corecta (secțiunea 10.2) și nu este omisiune.
+- Informativ (pilotul nu intră în analiză): sarcinile cu omisiune la S1 sunt exact cele 12 cu omisiune la 4B în experimentul 1, iar cele 2 de la S2 (F02, F07) sunt exact cele din experimentul 2. Observația susține caracterul legat de sarcină al omisiunii (secțiunea 8.5) și nu schimbă designul.
+
+**Decizia autorului: nicio corectură.** Nu s-a găsit niciun defect de cod, de oracol sau de infrastructură. Ce ar fi cerut o corectură: un verdict al oracolului contrar regulilor, o rulare invalidă din cauza raționamentului sau a infrastructurii, ori o eroare de cod în jurnal sau în raport. Experimentul se îngheață în forma auditată și corectată (secțiunea 9).
 
 ## 11. Proces
 
