@@ -8,7 +8,7 @@ Se aplică, pentru toate cele trei experimente:
 - rapoartele științifice (PDF), sursele lor Markdown și fișierele de construire: `rezultate/raport_verificare_sau_model_mai_mare.pdf`, `experiment-2/raport/`, `experiment-3/raport/` și rapoartele PDF din `experiment-2/rezultate/` și `experiment-3/rezultate/`;
 - rezultatele generate de analize: `rezultate/`, `experiment-2/rezultate/`, `experiment-3/rezultate/`;
 - datele: sarcinile, planurile, răspunsurile modelelor, jurnalele sesiunilor și datele pilot din `data/`, `experiment-2/data/` și `experiment-3/data/`;
-- protocoalele (`PROTOCOL.md`, `experiment-2/PROTOCOL.md`, `experiment-3/PROTOCOL.md`), `README.md`, manifestele `SHA256SUMS` și `LICENSES.md`.
+- protocoalele (`PROTOCOL.md`, `experiment-2/PROTOCOL.md`, `experiment-3/PROTOCOL.md`), `README.md`, `CITATION.cff`, manifestele `SHA256SUMS` și `LICENSES.md`.
 
 **Licență:** https://creativecommons.org/licenses/by/4.0/legalcode  
 **Notificare:** [LICENSE-CONTENT-CC-BY-4.0.md](LICENSE-CONTENT-CC-BY-4.0.md)
