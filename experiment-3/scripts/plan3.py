@@ -66,25 +66,36 @@ def seeds_anterioare() -> set[int]:
 
 
 def verifica_seeduri(planuri: dict) -> list[str]:
+    """Audit, M2: fiecare cheie distincta (faza, sarcina, repetitie) are exact ambele sufixe, cu un singur seed;
+    seed-urile sunt unice intre chei (verificat pe lista, nu dupa conversia la multime) si noi fata de exp. 1 si 2."""
     probleme = []
-    toate: list[int] = []
+    pe_cheie: dict[tuple, dict] = {}
     for f, p in planuri.items():
-        unice = sorted({r["seed"] for b in p["blocuri"] for r in b["rulari"]})
-        toate += unice
         for b in p["blocuri"]:
-            pe_sarcina: dict[str, set[int]] = {}
             for r in b["rulari"]:
-                pe_sarcina.setdefault(r["sarcina"], set()).add(r["seed"])
-            if any(len(v) != 1 for v in pe_sarcina.values()):
-                probleme.append(f"{f}, blocul {b['bloc']}: S1 si S2 nu au acelasi seed la aceeasi sarcina")
-    if len(toate) != len(set(toate)):
-        probleme.append("seed-uri care se repeta intre faze sau intre repetitii")
-    if set(toate) & seeds_anterioare():
+                d = pe_cheie.setdefault((f, r["sarcina"], b["repetitie"]), {"sufixe": [], "seeds": set()})
+                d["sufixe"].append(r["sufix"])
+                d["seeds"].add(r["seed"])
+    seeds = []
+    for cheie, d in sorted(pe_cheie.items()):
+        if sorted(d["sufixe"]) != sorted(C.SUFIXE):
+            probleme.append(f"{cheie}: sufixe {sorted(d['sufixe'])} in loc de {list(C.SUFIXE)}")
+        if len(d["seeds"]) != 1:
+            probleme.append(f"{cheie}: S1 si S2 nu au acelasi seed")
+        seeds += sorted(d["seeds"])
+    if len(seeds) != len(set(seeds)):
+        probleme.append("acelasi seed la doua chei distincte (faza, sarcina, repetitie)")
+    if set(seeds) & seeds_anterioare():
         probleme.append("seed-uri comune cu experimentele 1 sau 2")
     return probleme
 
 
 def main() -> None:
+    # Audit, I1: sursele (inclusiv planurile experimentelor 1 si 2) se verifica inainte de generare.
+    import verifica3
+    probleme = verifica3.verifica_dependente()
+    if probleme:
+        raise SystemExit("OPRIT: experimentele 1 si 2 nu sunt versiunile inghetate: " + "; ".join(probleme))
     sarcini = sorted(C.sarcini()["S2"])
     ocupate = seeds_anterioare()
     planuri = {f: construieste(f, sarcini, ocupate) for f in C.FAZE}     # ordinea fixa: pilot, apoi principal

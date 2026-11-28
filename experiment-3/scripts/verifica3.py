@@ -21,7 +21,7 @@ import verifica2  # noqa: E402  (experimentul 2, inghetat)
 BASE = C.EXP3
 SUMS = BASE / "scripts" / "SHA256SUMS"
 CAMPURI = {"id_rulare", "faza", "bloc", "model", "model_id", "sarcina", "sufix", "repetitie", "seed",
-           "incercare", "stare", "motiv", "sesiune", "ora_utc", "rezultat", "evaluare"}
+           "intrebare_sha256", "incercare", "stare", "motiv", "sesiune", "ora_utc", "rezultat", "evaluare"}
 FISIER_RULARI = {"principal": "rulari.jsonl", "pilot": "pilot_rulari.jsonl"}
 FISIER_PLAN = {"principal": "plan.json", "pilot": "plan_pilot.json"}
 sha256 = C.sha256
@@ -42,9 +42,30 @@ def verifica_dependente() -> list[str]:
     if probleme:
         return probleme
     probleme += verifica2.verifica_exp1()
+    probleme += verifica_planuri_exp1()
     probleme += [f"experimentul 2: {x}" for x in verifica2.verifica_sums()]
     if not probleme:
         probleme += verifica_sarcini()
+    return probleme
+
+
+def verifica_planuri_exp1() -> list[str]:
+    """Audit, I1: planurile experimentului 1 (folosite de plan3.py pentru seed-urile ocupate) nu sunt in lista
+    verificata de verifica2.verifica_exp1; se verifica aici, fata de manifestul fixat al experimentului 1."""
+    asteptat = {}
+    for linie in C.SUMS1.read_text(encoding="utf-8").splitlines():
+        if linie.strip():
+            h, cale = linie.split("  ", 1)
+            asteptat[cale] = h
+    probleme = []
+    for cale in ("data/plan.json", "data/plan_pilot.json"):
+        p = C.ROOT / cale
+        if cale not in asteptat:
+            probleme.append(f"experimentul 1: {cale} nu apare in scripts/SHA256SUMS")
+        elif not p.exists():
+            probleme.append(f"experimentul 1: lipseste {cale}")
+        elif sha256(p) != asteptat[cale]:
+            probleme.append(f"experimentul 1: modificat {cale}")
     return probleme
 
 
@@ -122,19 +143,64 @@ def sha_manifest() -> str | None:
     return sha256(SUMS) if SUMS.exists() else None
 
 
-def verifica_manifest_sesiuni(faza: str = "principal") -> list[str]:
-    """Toate sesiunile fazei au rulat cu acelasi manifest, identic cu cel de acum."""
-    actual = sha_manifest()
-    ses = BASE / "data" / "sesiuni.jsonl"
-    if not ses.exists():
+SESIUNI = BASE / "data" / "sesiuni.jsonl"
+
+
+def citeste_sesiuni() -> list[dict]:
+    if not SESIUNI.exists():
         return []
+    return [json.loads(l) for l in SESIUNI.read_text(encoding="utf-8").splitlines() if l.strip()]
+
+
+def porniri(faza: str) -> dict[str, dict]:
+    """Audit, B2: inregistrarile de pornire ({sesiune: linie}), scrise inainte de prima incercare a sesiunii."""
+    return {s["sesiune"]: s for s in citeste_sesiuni() if s.get("faza") == faza and s.get("tip") == "start"}
+
+
+def verifica_manifest_sesiuni(faza: str = "principal") -> list[str]:
+    """Toate sesiunile fazei (pornirile si inchiderile consemnate) au rulat cu acelasi manifest, identic cu cel de
+    acum. Pornirea se consemneaza inainte de prima incercare (audit, B2), deci si o sesiune oprita brusc, fara
+    linie de inchidere, intra in aceasta verificare."""
+    actual = sha_manifest()
     probleme = []
-    for l in ses.read_text(encoding="utf-8").splitlines():
-        if l.strip():
-            s = json.loads(l)
-            if s.get("faza") == faza and s.get("sha256_manifest") != actual:
+    for s in citeste_sesiuni():
+        if s.get("faza") != faza:
+            continue
+        for k in ("sha256_manifest", "sha256_manifest_la_inchidere"):
+            if k in s and s[k] != actual:
                 probleme.append(f"sesiunea {s.get('sesiune')} a rulat cu alt manifest SHA256SUMS decat cel de acum")
+                break
     return probleme
+
+
+# ---------------------------------------------------------------- rezervari exclusive (audit, B3 si I6)
+
+def rezerva(cale: Path) -> str | None:
+    """Creeaza exclusiv fisierul de rezervare `cale`. Intoarce un jeton propriu sau None daca exista deja."""
+    import os
+    import secrets
+    cale.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        fd = os.open(cale, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError:
+        return None
+    jeton = f"pid {os.getpid()} jeton {secrets.token_hex(8)}"
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(jeton + "\n")
+    return jeton
+
+
+def elibereaza(cale: Path, jeton: str) -> None:
+    """Sterge rezervarea doar daca este a acestei executii (acelasi jeton)."""
+    try:
+        if cale.read_text(encoding="utf-8").strip() == jeton:
+            cale.unlink()
+    except FileNotFoundError:
+        pass
+
+
+def cale_rezervare_sesiune(faza: str) -> Path:
+    return BASE / "data" / f".sesiune_{faza}.lock"
 
 
 # ---------------------------------------------------------------- jurnale (aceleasi mecanisme ca in experimentul 2)
@@ -153,11 +219,8 @@ def cale_plan(faza: str) -> Path:
 
 
 def ultimul_checkpoint(faza: str) -> dict | None:
-    ses = BASE / "data" / "sesiuni.jsonl"
-    if not ses.exists():
-        return None
-    linii = [json.loads(l) for l in ses.read_text(encoding="utf-8").splitlines() if l.strip()]
-    linii = [l for l in linii if l.get("faza") == faza and l.get("sha256_rulari") and l.get("octeti_rulari") is not None]
+    linii = [l for l in citeste_sesiuni()
+             if l.get("faza") == faza and l.get("sha256_rulari") and l.get("octeti_rulari") is not None]
     return linii[-1] if linii else None
 
 
@@ -181,7 +244,8 @@ def stare_plan(faza: str) -> dict:
     plan = json.loads(cale_plan(faza).read_text(encoding="utf-8"))
     pe_id: dict[str, list[dict]] = {}
     for r in citeste_rulari(cale_rulari(faza)):
-        pe_id.setdefault(r["id_rulare"], []).append(r)
+        if isinstance(r, dict) and isinstance(r.get("id_rulare"), str):      # audit, M5
+            pe_id.setdefault(r["id_rulare"], []).append(r)
     stare = {}
     for b in plan["blocuri"]:
         for r in b["rulari"]:
@@ -197,6 +261,34 @@ def stare_plan(faza: str) -> dict:
     return stare
 
 
+def probleme_structura(i: int, r) -> list[str]:
+    """Audit, M5: structura si tipurile campurilor folosite, verificate inainte de orice agregare."""
+    if not isinstance(r, dict):
+        return [f"linia {i}: nu este un obiect JSON"]
+    lipsa = CAMPURI - set(r)
+    if lipsa:
+        return [f"linia {i}: campuri lipsa {sorted(lipsa)}"]
+    p = []
+    for k in ("id_rulare", "faza", "model", "model_id", "sarcina", "sufix", "sesiune", "stare", "intrebare_sha256"):
+        if not isinstance(r[k], str):
+            p.append(f"linia {i}: campul {k} nu este text")
+    for k in ("bloc", "repetitie", "seed", "incercare"):
+        if not isinstance(r[k], int) or isinstance(r[k], bool):
+            p.append(f"linia {i}: campul {k} nu este intreg")
+    if r["stare"] == "VALIDA":
+        rez = r["rezultat"]
+        h0 = rez.get("h0") if isinstance(rez, dict) else None
+        if not isinstance(h0, dict) or not (h0.get("raspuns") is None or isinstance(h0.get("raspuns"), str)) \
+                or not isinstance(h0.get("timp_s"), (int, float)) or not isinstance(rez.get("timp_total_s"), (int, float)):
+            p.append(f"linia {i}: rezultatul unei rulari VALIDE nu are structura asteptata")
+        if not isinstance(r["evaluare"], dict):
+            p.append(f"linia {i}: evaluarea unei rulari VALIDE lipseste")
+    elif r["stare"] == "INVALIDA":
+        if r["rezultat"] is not None or r["evaluare"] is not None:
+            p.append(f"linia {i}: o rulare INVALIDA nu are rezultat sau evaluare")
+    return p
+
+
 def integritate(faza: str) -> tuple[bool, list[str], dict]:
     plan = json.loads(cale_plan(faza).read_text(encoding="utf-8"))
     S = C.sarcini()
@@ -205,13 +297,14 @@ def integritate(faza: str) -> tuple[bool, list[str], dict]:
         inreg = citeste_rulari(cale_rulari(faza))
     except JurnalCorupt as exc:
         return False, [str(exc)], {}
+    # Audit, M5: erorile structurale se intorc inainte de orice agregare (fara KeyError).
+    structura = [p for i, r in enumerate(inreg, 1) for p in probleme_structura(i, r)]
+    if structura:
+        return False, structura, {}
+    start = porniri(faza)
     probleme = []
     secventa: dict[str, list[tuple[int, str]]] = {}
     for i, r in enumerate(inreg, 1):
-        lipsa = CAMPURI - set(r)
-        if lipsa:
-            probleme.append(f"linia {i}: campuri lipsa {sorted(lipsa)}")
-            continue
         if r["id_rulare"] not in in_plan:
             probleme.append(f"linia {i}: id in afara planului {r['id_rulare']}")
             continue
@@ -223,10 +316,13 @@ def integritate(faza: str) -> tuple[bool, list[str], dict]:
         if r["stare"] not in ("VALIDA", "INVALIDA"):
             probleme.append(f"linia {i}: stare necunoscuta {r['stare']!r}")
         secventa.setdefault(r["id_rulare"], []).append((r["incercare"], r["stare"]))
+        # Audit, B2: fiecare rulare apartine unei sesiuni a carei pornire a fost consemnata.
+        if r["sesiune"] not in start:
+            probleme.append(f"linia {i}: sesiunea {r['sesiune']} nu are inregistrare de pornire")
+        # Audit, I5: digestul intrebarii trimise, pe fiecare incercare (VALIDA sau INVALIDA).
+        if r["intrebare_sha256"] != hashlib.sha256(intrebare(r["sufix"], r["sarcina"], S).encode("utf-8")).hexdigest():
+            probleme.append(f"linia {i}: intrebarea trimisa nu este cea a sufixului {r['sufix']}")
         if r["stare"] == "VALIDA":
-            if r["rezultat"].get("intrebare_sha256") != hashlib.sha256(
-                    intrebare(r["sufix"], r["sarcina"], S).encode("utf-8")).hexdigest():
-                probleme.append(f"linia {i}: intrebarea trimisa nu este cea a sufixului {r['sufix']}")
             if oracol2.evalueaza(sarcina_scorare(r["sarcina"], S), r["rezultat"]["h0"]["raspuns"]) != r["evaluare"]:
                 probleme.append(f"linia {i}: evaluarea difera de oracol")
     permise = {((1, "VALIDA"),), ((1, "INVALIDA"),), ((1, "INVALIDA"), (2, "VALIDA")),

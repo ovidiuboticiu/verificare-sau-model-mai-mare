@@ -117,6 +117,41 @@ class TestReguli(unittest.TestCase):
         bs = A.bootstrap(ag, 500)
         self.assertEqual(bs["dO"]["nedefinite"], 0)        # o sarcina fara observatii nu face dO nedefinit
 
+    def test_M3_ratele_conditionate(self):
+        ag = {"T": {"S1": {"n": 5, "omis": 2, "cu_raspuns": 4, "reusita": 0, "continut": 0},
+                    "S2": {"n": 5, "omis": 1, "cu_raspuns": 4, "reusita": 0, "continut": 0}}}
+        m = A.masuri(A.statistici(ag, ["T"]))
+        self.assertAlmostEqual(m["O_cu_raspuns_S1"], 50.0)
+        self.assertAlmostEqual(m["O_cu_raspuns_S2"], 25.0)
+        self.assertAlmostEqual(m["dO_cu_raspuns"], 25.0)
+        ag["T"]["S2"] = {"n": 5, "omis": 0, "cu_raspuns": 0, "reusita": 0, "continut": 0}     # niciun raspuns la S2
+        m = A.masuri(A.statistici(ag, ["T"]))
+        self.assertTrue(math.isnan(m["O_cu_raspuns_S2"]))
+        self.assertTrue(math.isnan(m["dO_cu_raspuns"]))
+        self.assertAlmostEqual(m["dO"], 40.0)              # masura principala ramane definita
+
+    def test_M4_explicatia_cand_IC_este_nedefinit(self):
+        v, opus = A.verdict_diferenta("dO", 5.0, {"ic": [math.nan, math.nan], "nedefinite": 1}, 1000)
+        self.assertTrue(v.startswith("neconcludent"))
+        self.assertIn("IC complet in (-10, +10)", opus)
+        self.assertIn("limita inferioara > 0", opus)
+        self.assertIn("limita superioara < 0", opus)
+        self.assertIn("fara observatii", opus)
+
+    def test_M7_copieri_literale(self):
+        for t in ("NECUNOSCUT [fisier.txt:L1]", "12 lei [cos.txt:Ln]", "RASPUNS: <valoare> [a.txt:L2]",
+                  "12 [cos.txt:LnX]"):
+            self.assertTrue(A.COPIERE.search(t), t)
+        for t in ("NECUNOSCUT [FISIER.TXT:L1]", "12 lei [cos.txt:ln]", "RASPUNS: 12 [cos.txt:L2]",
+                  "RASPUNS: <VALOARE> [a.txt:L2]"):
+            self.assertIsNone(A.COPIERE.search(t), t)
+
+    def test_I3_concordanta_perfecta_da_IC_zero(self):
+        # Perechi perfect concordante (acelasi rezultat la S1 si S2, pe fiecare sarcina): IC [0, 0].
+        ag = ag_sintetic(lambda i: i % 4, lambda i: i % 4)
+        bs = A.bootstrap(ag, 500)
+        self.assertEqual(bs["dO"]["ic"], [0.0, 0.0])
+
     def test_sarcini_necesare(self):
         self.assertEqual(A.sarcini_necesare(0.0, [-15.0, 15.0], 25), math.ceil(25 * (15 / 10) ** 2))
 

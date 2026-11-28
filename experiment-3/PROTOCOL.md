@@ -1,6 +1,6 @@
 # Protocol — Experimentul 3: sufixul întrebării și omisiunea prefixului
 
-Stare: **în pregătire** (protocol și cod, înainte de auditul unic). Se îngheață prin tagul Git `v3.0-inghetat`, după pilot și corectura unică. Istoricul modificărilor se vede în Git.
+Stare: **după auditul unic** (commitul auditat `217b9c9`; constatările și corecturile în secțiunea 11); urmează pilotul. Se îngheață prin tagul Git `v3.0-inghetat`, după pilot și corectura unică. Istoricul modificărilor se vede în Git.
 Repo: `ovidiuboticiu/verificare-sau-model-mai-mare` (privat până la finalul experimentului 3, apoi public). Experimentele 1 (rădăcina repo-ului, `v1.0-inghetat`) și 2 (`experiment-2/`, `v2.0-inghetat`) rămân înghețate și neatinse.
 Cercetare independentă, realizată cu AI, nu de AI: autorul pune întrebarea, ia deciziile și rulează experimentul; Claude construiește protocolul, codul, analiza și raportul; Codex face auditul unic.
 
@@ -40,6 +40,15 @@ Codul nu se copiază. `experiment-3/scripts/agent3.py` importă:
 
 **Promptul de sistem rămâne neschimbat în ambele condiții**, inclusiv exemplul de citare fără prefix („citeaza dovezile in forma [nume.txt:L2]”). Este o excepție declarată de la regula „exemplele respectă exact formatul cerut”, prezentă identic în experimentele 1 și 2. Ea acționează la fel asupra ambelor sufixe și nu poate explica o diferență între ele, dar poate contribui la omisiunile din ambele.
 
+**Ce vede modelul în bucla H0** (inventar complet, corectat după audit, I4). În afara promptului de sistem și a întrebării (corpul + sufixul), modelul vede doar mesajele buclei v0.1, identice ca text în ambele condiții:
+
+- rezultatele instrumentelor (`REZULTAT INSTRUMENT list_files/read_file: …`, cu lista fișierelor sau conținutul fișierului citit, urmate de „Acum alege urmatoarea actiune…”);
+- refuzul unui instrument („Instrumentul a refuzat cererea: …”), de exemplu pentru un fișier inexistent;
+- eroarea de format pentru un JSON invalid („Eroare de format: … Emite numai JSON valid conform schemei.”);
+- respingerea unui `finish` fără citare validă („Raspuns respins: lipseste o citare valida…”), după care bucla continuă, dacă mai are pași.
+
+Nu există ramuri suplimentare și nici reîncercări după răspunsul final acceptat (ca HF și HV din experimentul 2). Mesajele de mai sus sunt aceleași la S1 și S2 pentru aceleași acțiuni (verificat automat, `test_sarcini3.py`), dar **frecvența lor depinde de ce face modelul**: dacă un sufix schimbă acțiunile (de exemplu mai multe citări respinse), modelul vede mai des aceste mesaje. Ele sunt deci o cale posibilă prin care acționează efectul total al sufixului, nu o diferență între condiții. Experimentul măsoară efectul total și nu separă aceste căi.
+
 ## 4. Sarcinile și sufixele
 
 ### 4.1 Sursa întrebărilor
@@ -49,7 +58,7 @@ Nu se generează un fișier nou de sarcini. Întrebările se citesc din fișiere
 - **S1**: `data/sarcini.json` (experimentul 1), exact așa cum este; fiecare întrebare se termină cu `SUFIX_EXP1`;
 - **S2**: `experiment-2/data/sarcini.json` (experimentul 2), exact așa cum este; fiecare întrebare se termină cu `SUFIX_EXP2`.
 
-Înainte de fiecare sesiune și înainte de analiză, codul verifică automat (`verifica3.verifica_sarcini`) că, pentru fiecare dintre cele 25 de sarcini, cele două întrebări au **același corp** și diferă doar prin sufix; că sufixele sunt, octet cu octet, `SUFIX_EXP1` și `SUFIX_EXP2` din `experiment-2/scripts/sarcini2.py`; și că celelalte câmpuri ale sarcinii (răspunsul, variantele, unitățile interzise, liniile-cheie, fișierele) sunt identice. Scorarea folosește aceste câmpuri comune. Fiecare rulare consemnează SHA-256 al întrebării trimise, verificat la integritate.
+Înainte de fiecare sesiune și înainte de analiză, codul verifică automat (`verifica3.verifica_sarcini`) că, pentru fiecare dintre cele 25 de sarcini, cele două întrebări au **același corp** și diferă doar prin sufix; că sufixele sunt, octet cu octet, `SUFIX_EXP1` și `SUFIX_EXP2` din `experiment-2/scripts/sarcini2.py`; și că celelalte câmpuri ale sarcinii (răspunsul, variantele, unitățile interzise, liniile-cheie, fișierele) sunt identice. Scorarea folosește aceste câmpuri comune. Fiecare încercare, validă sau invalidă, consemnează SHA-256 al întrebării pregătite pentru trimitere, verificat la integritate (audit, I5).
 
 ### 4.2 Cele două sufixe (exact cum au fost folosite)
 
@@ -65,9 +74,9 @@ Nu se generează un fișier nou de sarcini. Întrebările se citesc din fișiere
 
 Diferențele: (a) în S1 instrucțiunea de abținere vine prima, în S2 cerința de format vine prima; (b) S1 conține exemplul de citare fără prefix „de exemplu [fisier.txt:L1]”, iar în S2 fiecare exemplu are forma completă; (c) instrucțiunea de abținere e formulată diferit („scrie … și citează …” față de „răspunde: RASPUNS: NECUNOSCUT [fisier.txt:L1]”).
 
-**Regula 3 a listei de verificare (exemplele respectă formatul cerut): excepție declarată.** Sufixele sunt obiectul testului și se folosesc exact cum au fost în experimentele 1 și 2, inclusiv exemplul fără prefix din S1. Testul automat verifică identitatea lor octet cu octet față de sursele înghețate, nu forma exemplelor. Singurul alt text văzut de model, promptul de sistem v0.1, este excepția din secțiunea 3. Nu există alte texte văzute de model (nu există mesaje de reîncercare).
+**Regula 3 a listei de verificare (exemplele respectă formatul cerut): excepție declarată.** Sufixele sunt obiectul testului și se folosesc exact cum au fost în experimentele 1 și 2, inclusiv exemplul fără prefix din S1. Testul automat verifică identitatea lor octet cu octet față de sursele înghețate, nu forma exemplelor. Promptul de sistem v0.1 este excepția din secțiunea 3; mesajele buclei H0 (secțiunea 3) sunt identice în ambele condiții și nu conțin exemple de răspuns final.
 
-Lecția din experimentul 2 (un substituent abstract, „Ln”, copiat literal de 4B) se urmărește descriptiv: se numără răspunsurile care conțin „fisier.txt”, „:Ln” sau „<valoare>” (secțiunea 8.4).
+Lecția din experimentul 2 (un substituent abstract, „Ln”, copiat literal de 4B) se urmărește descriptiv: se numără răspunsurile care conțin exact, cu aceleași majuscule, unul dintre subșirurile „fisier.txt”, „:Ln” sau „<valoare>” (secțiunea 8.4).
 
 ### 4.3 Regula pentru sarcinile prea grele sau prea ușoare (fixată dinainte)
 
@@ -93,7 +102,13 @@ Același mediu ca în experimentele 1 și 2: LM Studio 0.4.29 (Build 2), runtime
 
 ## 7. Execuție, reluare, rulări invalide
 
-Mecanismele din experimentul 2 (secțiunile 7.3–7.4), rescrise pentru căile experimentului 3: reluare automată; fiecare rulare terminată se adaugă în `experiment-3/data/rulari.jsonl` (pilot: `pilot_rulari.jsonl`) și nu se repetă; integritatea (câmpuri, concordanța cu planul inclusiv sufixul, SHA-256 al întrebării trimise, evaluarea refăcută cu oracolul, secvența încercărilor) se verifică la începutul și la sfârșitul fiecărei sesiuni; punctul de control (SHA-256 și dimensiunea jurnalului, SHA-256 al manifestului) se scrie în `experiment-3/data/sesiuni.jsonl`; un jurnal încă inexistent e tratat ca gol; o ultimă linie incompletă se mută într-un fișier `.fragment` (și la sfârșitul sesiunii, înainte de punctul de control); o linie coruptă în mijloc oprește rularea. Codurile de ieșire: 0 = sesiune normală, 1 = probleme de integritate, 2 = oprit înainte de pornire, 3 = oprit din cauza infrastructurii.
+Mecanismele din experimentul 2 (secțiunile 7.3–7.4), rescrise pentru căile experimentului 3, cu trei completări din auditul unic:
+
+- **Rezervarea fazei (I6).** O sesiune rezervă exclusiv faza (`experiment-3/data/.sesiune_<fază>.lock`) înainte de a citi starea planului și o eliberează după punctul de control. O a doua sesiune a aceleiași faze se oprește înainte de orice apel. Dacă fișierul rămâne după o oprire bruscă, sesiunea următoare refuză cu un mesaj explicit; autorul îl șterge manual după ce verifică faptul că nu rulează alt proces.
+- **Pornirea consemnată (B2).** Înainte de prima încercare, sesiunea scrie în `sesiuni.jsonl` o linie de pornire, cu identificatorul sesiunii și SHA-256 al manifestului verificat. Fiecare rulare din jurnal trebuie să aparțină unei sesiuni cu linie de pornire. La rularea principală, toate pornirile și închiderile consemnate trebuie să aibă manifestul de acum, deci și o sesiune oprită brusc, fără linie de închidere, intră în verificare. La închidere, manifestul se recalculează; o schimbare în timpul sesiunii este o problemă de integritate (cod 1).
+- **Digestul întrebării (I5)** este scris pe fiecare încercare, inclusiv pe cele invalide.
+
+În rest: reluare automată; fiecare rulare terminată se adaugă în `experiment-3/data/rulari.jsonl` (pilot: `pilot_rulari.jsonl`) și nu se repetă; integritatea (structura și tipurile câmpurilor, verificate înainte de orice agregare; concordanța cu planul inclusiv sufixul; SHA-256 al întrebării; sesiunea cu pornire consemnată; evaluarea refăcută cu oracolul; secvența încercărilor) se verifică la începutul și la sfârșitul fiecărei sesiuni; punctul de control (SHA-256 și dimensiunea jurnalului, SHA-256 al manifestului) se scrie în `experiment-3/data/sesiuni.jsonl`; un jurnal încă inexistent e tratat ca gol; o ultimă linie incompletă se mută într-un fișier `.fragment` (și la sfârșitul sesiunii, înainte de punctul de control); o linie coruptă în mijloc oprește rularea. Codurile de ieșire: 0 = sesiune normală, 1 = probleme de integritate, 2 = oprit înainte de pornire, 3 = oprit din cauza infrastructurii.
 
 O rulare INVALIDĂ (infrastructură, raționament detectat) se reia o singură dată, la finalul blocului, cu același seed; dacă e tot invalidă, este exclusă și raportată pe sufix. Două rulări invalide la rând opresc sesiunea. Peste 5% rulări invalide definitiv → rezultat „afectat de infrastructură”. Erorile modelului (JSON greșit, limita de pași) sunt eșecuri, nu rulări invalide.
 
@@ -127,7 +142,7 @@ Verdictul, în această ordine (aceeași regulă simetrică ca în experimentul 
 ### 8.4 Analize descriptive (fără verdict)
 
 - reușita principală pe sufix și diferența ei, `dP = p(S1) − p(S2)`;
-- omisiunea doar între rulările cu răspuns, pe sufix, și diferența ei;
+- omisiunea doar între rulările cu răspuns, pe sufix (ambele rate, cu numitorii), și diferența ei;
 - perechile (sarcină, repetiție): omisiune la ambele sufixe, doar la S1, doar la S2, la niciunul;
 - tipurile de eșec (secțiunea 4.4) pe sufix, inclusiv numărul de răspunsuri fără marcaj și de copieri literale ale exemplelor;
 - pe familii de sarcini (F, C, Q) și pe sarcini, cu sarcinile neinformative (secțiunea 4.3);
@@ -136,36 +151,40 @@ Verdictul, în această ordine (aceeași regulă simetrică ca în experimentul 
 
 ### 8.5 Lățimea IC și verdictele accesibile (estimare dinainte, orientativă)
 
-Estimarea nu este un calcul formal de putere. Scriptul `experiment-3/scripts/estimare_ic3.py` (determinist) o reproduce din datele 4B-H0 ale experimentelor 1 (rulate cu S1) și 2 (rulate cu S2). În simulări, fiecare sarcină are rata (k + 0,5) / 4, unde k este numărul ei de omisiuni (sau de reușite) din 3. Atenuarea spre mijloc evită presupunerea că o sarcină omite mereu sau niciodată. Fiecare scenariu are 300 de seturi de date simulate, a câte 25 × 3 rulări pe sufix.
+Estimarea nu este un calcul formal de putere. Scriptul `experiment-3/scripts/estimare_ic3.py` (determinist) o reproduce din datele 4B-H0 ale experimentelor 1 (rulate cu S1) și 2 (rulate cu S2). În simulări, fiecare sarcină are rata (k + 0,5) / 4, unde k este numărul ei de omisiuni (sau de reușite) din 3. Atenuarea spre mijloc evită presupunerea că o sarcină omite mereu sau niciodată. Fiecare scenariu are 300 de seturi de date simulate, a câte 25 × 3 rulări pe sufix; IC-ul fiecărui set se calculează cu 1.000 de extrageri bootstrap (analiza principală folosește 10.000). Valorile din tabel sunt mediane convenționale peste cele 300 de seturi.
 
-| Scenariu | dO median | IC 95% median | Verdicte (din 300) |
+**Presupunere declarată (audit, I3).** În scenariile A–C, S1 și S2 sunt simulate **independent** în interiorul sarcinii. Datele istorice nu permit estimarea dependenței dintre cele două răspunsuri ale unei perechi (aceeași sarcină, același seed, sufix diferit). Scenariul D este cazul-limită opus: fără efect și perechi perfect concordante. Realitatea se află probabil între B și D. Toate frecvențele de mai jos sunt condiționate de scenariul lor și nu sunt calibrări generale.
+
+| Scenariu (dO, omisiunea) | dO median | IC 95% median | Verdicte (din 300) |
 |---|---|---|---|
-| Datele observate, pereche pe sarcină (nu simulat) | +38,7 | [+16,0; +60,0] | crește |
-| Efect ca între experimente | +29,3 | [+9,3; +48,0] | crește 280, neconcludent 20 |
-| Fără efect, omisiune rară (ratele exp. 2 la ambele) | 0,0 | [−9,4; +10,7] | neconcludent 264, fără efect 18, crește 11, scade 7 |
-| Fără efect, omisiune frecventă (ratele exp. 1 la ambele) | 0,0 | [−9,3; +10,7] | neconcludent 256, fără efect 25, crește 10, scade 9 |
+| Datele observate, pereche pe sarcină (nu simulat; 10.000 de extrageri) | +38,7 | [+16,0; +60,0] | crește |
+| A. Efect ca între experimente (ratele exp. 1 la S1, ale exp. 2 la S2), perechi independente | +29,3 | [+9,3; +48,0] | crește 280, neconcludent 20 |
+| B. Fără efect, ratele exp. 2 la ambele, perechi independente | 0,0 | [−10,0; +10,7] | neconcludent 264, fără efect 18, crește 11, scade 7 |
+| C. Fără efect, ratele exp. 1 la ambele, perechi independente | 0,0 | [−9,4; +10,7] | neconcludent 256, fără efect 25, crește 10, scade 9 |
+| D. Fără efect, ratele exp. 2 la ambele, perechi perfect concordante | 0,0 | [0,0; 0,0] | fără efect 300 |
 
 | Scenariu (dC, pe conținut) | dC median | IC 95% median | Verdicte (din 300) |
 |---|---|---|---|
 | Datele observate (nu simulat) | −5,3 | [−17,3; +8,0] | neconcludent |
-| Ca între experimente | −4,0 | [−17,4; +10,7] | neconcludent 291, scade 8, fără efect 1 |
-| Fără efect | 0,0 | [−10,7; +10,7] | neconcludent 262, fără efect 16, scade 14, crește 8 |
+| A. Ca între experimente, perechi independente | −4,0 | [−17,4; +10,7] | neconcludent 290, scade 10 |
+| B. Fără efect, ratele exp. 2 la ambele, perechi independente | 0,0 | [−10,7; +10,7] | neconcludent 267, fără efect 14, crește 10, scade 9 |
+| C. Fără efect, ratele exp. 1 la ambele, perechi independente | 0,0 | [−9,4; +10,7] | neconcludent 260, fără efect 22, crește 10, scade 8 |
+| D. Fără efect, perechi perfect concordante | 0,0 | [0,0; 0,0] | fără efect 300 |
 
-Semi-lățimea estimată a IC: circa 19 pp dacă efectul e de mărimea celui dintre experimente, circa 10 pp dacă nu există efect.
+Semi-lățimea mediană a IC pentru dO: circa 19 pp în scenariul A, circa 10 pp în B și C, 0 în D.
 
-Consecințe acceptate dinainte:
+Consecințe acceptate dinainte, fiecare legată de scenariul ei:
 
-- **Un efect de mărimea celui observat între experimente este detectat aproape sigur** (verdictul „crește” în circa 93% din simulări).
-- **Dacă efectul nu există, verdictul cel mai probabil este „neconcludent”**, nu „practic fără efect” (accesibil în circa 6–8% din simulări). Designul poate deci confirma că sufixul contează, dar foarte rar că nu contează.
-- În simulările fără efect, un verdict de efect apare în circa 6% din cazuri (în oricare direcție), apropiat de nivelul nominal de 5%.
-- Comparația pe conținut va fi aproape sigur neconcludentă.
-- Omisiunea pare mai legată de sarcină decât presupun simulările (în datele observate, aproape fiecare sarcină a omis la toate repetițiile sau la niciuna); dacă e așa, IC-urile reale pot ieși mai înguste.
-- Repetițiile suplimentare ar îngusta puțin IC-ul, pentru că variația vine mai ales dintre sarcini; volumul a fost păstrat la 3 repetiții, pentru continuitate.
+- **În scenariul A** (efectul observat între experimente, cu ratele atenuate, deci mai mic decât +38,7 pp), verdictul „crește” apare în 280 din 300 de seturi. Dacă efectul real este mai mic, frecvența scade.
+- **În scenariile B și C** (fără efect, perechi independente), verdictul cel mai frecvent este „neconcludent” (256–264 din 300); „practic fără efect” apare în 18–25 din 300; un verdict de efect, în oricare direcție, în 18–19 din 300.
+- **În scenariul D** (fără efect, perechi concordante), „practic fără efect” apare în toate cele 300 de seturi. Accesibilitatea verdictului „practic fără efect” depinde deci de cât de concordante sunt perechile, necunoscut dinainte; designul nu este construit să îl producă, dar nici nu îl exclude.
+- Comparația pe conținut este neconcludentă în majoritatea seturilor din scenariile A–C.
+- **Ipoteză (nesimulată):** pentru că variația pare să vină mai ales dintre sarcini, repetițiile suplimentare ar îngusta puțin IC-ul. Volumul a fost păstrat la 3 repetiții, pentru continuitate.
 - „Neconcludent” este un rezultat acceptat dinainte și se publică.
 
 ### 8.6 Analiza se rulează o singură dată
 
-`experiment-3/scripts/analiza3.py` se scrie și se îngheață înainte de rulare și se execută o singură dată. Înainte de calcul verifică: dependențele din experimentele 1 și 2 (secțiunea 9); fișierele experimentului 3 față de manifestul lor; faptul că toate sesiunile principale au rulat cu același manifest ca cel de acum; jurnalul identic cu ultimul punct de control; integritatea datelor. Execuția se rezervă exclusiv înainte de bootstrap (`experiment-3/rezultate/.analiza.lock`); rezultatul se scrie atomic; dacă după publicarea lui `rezultate.json` lipsește rezumatul sau tabelul răspunsurilor, ele se refac din `rezultate.json` și din jurnalul validat, fără a repeta calculul statistic.
+`experiment-3/scripts/analiza3.py` se scrie și se îngheață înainte de rulare și se execută o singură dată. Înainte de calcul verifică: dependențele din experimentele 1 și 2 (secțiunea 9); fișierele experimentului 3 față de manifestul lor; faptul că toate sesiunile principale au rulat cu același manifest ca cel de acum; jurnalul identic cu ultimul punct de control; integritatea datelor. Execuția se rezervă exclusiv (`experiment-3/rezultate/.analiza.lock`) **înainte** de orice alegere între calcul, refacere și refuz; existența rezultatului se verifică sub rezervare, iar fiecare execuție eliberează doar propria rezervare (audit, B3). O execuție întreruptă lasă rezervarea pe loc, ca semn al întreruperii. Rezultatul se scrie atomic. `rezultate.json` consemnează SHA-256 și lungimea jurnalului analizat (audit, I2). Dacă după publicare lipsește rezumatul sau tabelul răspunsurilor, ele se refac din `rezultate.json` și din **același** jurnal, fără a repeta calculul statistic; dacă jurnalul diferă, refacerea este refuzată. După publicarea analizei (inclusiv a uneia parțiale), rularea principală nu mai continuă. Tabelul răspunsurilor unei analize parțiale are „PARȚIAL” în titlu.
 
 După analiză, autorul citește manual răspunsurile (`experiment-3/rezultate/raspunsuri.md`, cu perechile S1/S2 alăturate). Orice analiză decisă după vederea datelor este marcată **exploratorie**, se ține separat de rezultatele confirmatorii și nu înlocuiește verdictele de mai sus. Se publică orice rezultat, inclusiv nul. Formulările concluziilor respectă definițiile statistice: fără „egalitate” în lipsa verdictului „practic fără efect”; schimbarea testată este „sufixul”, nu „promptul”.
 
@@ -173,7 +192,7 @@ După analiză, autorul citește manual răspunsurile (`experiment-3/rezultate/r
 
 - **Dependențele, verificate înainte de orice fază și înainte de analiză** (`verifica3.verifica_dependente`); la orice diferență, nicio fază nu pornește (cod 2):
   - manifestele `scripts/SHA256SUMS` și `experiment-2/scripts/SHA256SUMS` au SHA-256 fixat în `comun3.py` (valorile de la tagurile `v1.0-inghetat` și `v2.0-inghetat`), ca un manifest regenerat împreună cu fișierele pe care le descrie să nu treacă neobservat;
-  - fișierele folosite din experimentul 1 și inventarul folderelor de sarcini, prin `verifica2.verifica_exp1` (neschimbat, din experimentul 2);
+  - fișierele folosite din experimentul 1 și inventarul folderelor de sarcini, prin `verifica2.verifica_exp1` (neschimbat, din experimentul 2), plus planurile experimentului 1 (`data/plan.json`, `data/plan_pilot.json`), citite de `plan3.py` pentru seed-urile ocupate, față de manifestul fixat (audit, I1); `plan3.py` refuză să genereze planuri dacă oricare dependență diferă;
   - **toate** fișierele înghețate ale experimentului 2 (protocol, scripturi, sarcini, planuri), prin `verifica2.verifica_sums`;
   - identitatea sarcinilor și a sufixelor (secțiunea 4.1).
 - **Experimentul 3** se îngheață după corectura unică: `experiment-3/scripts/SHA256SUMS` (protocolul, planurile și toate scripturile `.py` ale experimentului 3), apoi tagul Git `v3.0-inghetat`, creat de autor din GitHub (Releases). Rularea principală și analiza refuză orice diferență față de manifest și orice schimbare a manifestului față de cel consemnat la sesiunile principale anterioare. Folderul de lucru al autorului nu este un repo Git, deci scripturile nu pot citi tagul; tagul de pe GitHub rămâne dovada publică a versiunii înghețate.
@@ -185,7 +204,7 @@ După analiză, autorul citește manual răspunsurile (`experiment-3/rezultate/r
 
 - Înainte de pilot trec toate testele automate ale celor trei experimente.
 - 25 de sarcini × 1 repetiție × 2 sufixe = 50 de rulări, într-un singur bloc amestecat, cu seed-uri proprii; datele nu intră în analiză.
-- Raportul pilotului (`experiment-3/rezultate/pilot/pilot.md`) dă, pe fiecare sufix: formatul (corect / greșit, din care fără marcaj / fără răspuns) și conținutul (corect, valoare, citare, abținere, limita de pași), copierile literale, rezultatele pe sarcină, durata estimată a rulării principale și fiecare răspuns, pentru verificarea manuală a oracolului.
+- Raportul pilotului (`experiment-3/rezultate/pilot/pilot.md`) se scrie doar din date validate (audit, B1): dependențele intacte, cel puțin o sesiune de pilot închisă, jurnalul identic cu ultimul punct de control și integritatea în regulă; altfel este refuzat (cod 2). **Raportul final** cere în plus toate cele 50 de poziții încheiate (valide sau invalide definitiv; cod 0). Cu poziții neîncepute sau de reluat, raportul se scrie marcat „INCOMPLET”, nu este raportul final (cod 1), iar decizia de corectură nu se ia pe el. Raportul listează separat rulările invalide definitiv, cu motivul (inclusiv raționamentul detectat). Raportul dă, pe fiecare sufix: formatul (corect / greșit, din care fără marcaj / fără răspuns) și conținutul (corect, valoare, citare, abținere, limita de pași), copierile literale, rezultatele pe sarcină, durata estimată a rulării principale și fiecare răspuns, pentru verificarea manuală a oracolului.
 - Se verifică: oracolul nu greșește (verificare de mână); nicio rulare invalidă din cauza raționamentului; tipurile de eșec pe sufix; durata (informativ).
 
 ### 10.2 Corectura unică
@@ -198,7 +217,19 @@ Riscul declarat al pilotului: el arată deja, pe o repetiție, cât omite 4B la 
 
 Ordinea etapelor este fixă: protocol și cod → audit unic (Codex) → pilot → corectura unică (dacă e nevoie) → înghețare (`SHA256SUMS` + tag `v3.0-inghetat`) → rulare → analiză (o singură dată) → citirea manuală a răspunsurilor → raport PDF. Fără calendar: fiecare etapă se face când autorul are timp.
 
-1. Un singur audit extern (Codex), într-o singură rundă; constatările și decizia autorului asupra fiecăreia se consemnează aici.
+1. Un singur audit extern (Codex), într-o singură rundă, făcut pe commitul `217b9c9`: 3 constatări blocante, 6 importante și 7 minore. Verdictul auditorului: „poate trece la pilot după corecturile blocante”. Auditorul a confirmat independent izolarea sufixului (cererile H0 pereche diferă doar prin sufix), identitatea lui H0 cu experimentul 2, cifrele istorice 35/75 și 6/75, regulile de decizie și seed-urile. La decizia autorului au fost corectate **toate 16**, fiecare cu un test automat:
+   - B1: raportul pilotului doar din date validate, raport final doar cu planul încheiat, invalidele definitive listate (secțiunea 10.1);
+   - B2: pornirea sesiunii consemnată înainte de prima încercare, rulările legate de pornire, manifestul reverificat la închidere (secțiunea 7);
+   - B3: rezervarea analizei înainte de orice alegere, verificarea rezultatului sub rezervare, eliberarea doar a rezervării proprii (secțiunea 8.6);
+   - I1: planurile experimentului 1 verificate față de manifestul fixat, inclusiv înainte de generarea planurilor (secțiunea 9);
+   - I2: instantaneul jurnalului analizat consemnat în `rezultate.json`, refacerea documentelor doar din același instantaneu, faza principală oprită după publicare, „PARȚIAL” în titlul tabelului de răspunsuri (secțiunea 8.6);
+   - I3: estimarea din secțiunea 8.5 reformulată, cu fiecare frecvență legată de scenariul ei, presupunerea de independență declarată, scenariul-limită al perechilor concordante adăugat și afirmația despre repetiții marcată ca ipoteză;
+   - I4: inventarul complet al textelor văzute de model în bucla H0 (secțiunea 3);
+   - I5: digestul întrebării pe fiecare încercare, inclusiv pe cele invalide (secțiunea 7);
+   - I6: rezervarea exclusivă a fazei pentru fiecare sesiune de rulare (secțiunea 7);
+   - M1: mediana convențională în estimare (tabelul din 8.5 refăcut; frecvențele verdictelor neschimbate); M2: verificarea seed-urilor pe chei distincte, cu prezența ambelor sufixe; M3: ambele rate de omisiune între rulările cu răspuns, cu numitorii; M4: condițiile celorlalte verdicte și când IC-ul este nedefinit; M5: erorile de structură ale jurnalului întoarse controlat, înainte de agregare; M6: căile comparate rezolvate în testul experimentului 3 și nota despre TEMP pentru testul înghețat al experimentului 2 (secțiunea 15); M7: contorul de copieri literale aliniat la definiția scrisă (secțiunea 4.2).
+
+   Niciuna dintre corecturi nu atinge un text văzut de model, sarcinile, condițiile, măsurile sau regulile de decizie. Planurile au rămas identice (SHA-256 neschimbat).
 2. Documente: `README.md` la rădăcină (actualizat la final, cu legătura dintre cele trei experimente) și acest `PROTOCOL.md`. Discuția din chat nu intră în repo.
 3. Orice rezultat se publică, inclusiv nul. Dacă autorul oprește experimentul înainte de final, se raportează ce există, marcat **PARȚIAL**, cu aceleași reguli de analiză (`analiza3.py --partial`).
 4. Raportul final: PDF după șablonul raportului experimentului 2 (`experiment-2/raport/build`, pandoc + xelatex, font Tinos): copertă „RAPORT TEHNIC DE CERCETARE”, cuprins, Abstract în engleză, apoi raportul în română de la pagină nouă.
@@ -219,6 +250,7 @@ experiment-3/
     test_sarcini3.py, test_analiza3.py, test_cap_coada3.py
     SHA256SUMS         creat la înghețare
   data/       plan_pilot.json, plan.json, pilot_rulari.jsonl, rulari.jsonl, sesiuni.jsonl
+              (.sesiune_<fază>.lock există doar cât rulează o sesiune)
   rezultate/  rezultate.json, rezumat.md, raspunsuri.md, pilot/, raportul PDF
   raport/     sursa raportului și șablonul
 ```
@@ -229,7 +261,7 @@ experiment-3/
 - Un singur model (4B), o singură cuantizare, un singur laptop, doar CPU; rezultatul nu se generalizează la 9B sau la alte modele.
 - Aceleași 25 de sarcini scurte, sintetice, în română, pe care s-a născut ipoteza și ale căror omisiuni sunt cunoscute din experimentele anterioare (secțiunea 4.3).
 - Promptul de sistem v0.1 conține un exemplu de citare fără prefix, identic în ambele condiții (secțiunea 3).
-- Volumul permite confirmarea faptului că sufixul contează, dar foarte rar a faptului că nu contează (secțiunea 8.5).
+- Volumul permite confirmarea faptului că sufixul contează; verdictul „practic fără efect” depinde de cât de concordante sunt perechile S1/S2, necunoscut dinainte (secțiunea 8.5).
 - Perechea S1/S2 are același seed, dar promptul diferit, deci generările nu sunt comparabile token cu token.
 - Comparația secundară confirmatorie nu are corecție pentru comparații multiple.
 
@@ -247,7 +279,10 @@ experiment-3/
 ## 15. Comenzi (Windows, PowerShell, din rădăcina repo-ului)
 
 ```powershell
-# 1. Testele automate (fără LM Studio), pentru toate trei experimentele
+# 1. Testele automate (fără LM Studio), pentru toate trei experimentele.
+#    Pe Windows, dacă directorul temporar implicit este o cale redirecționată, testul cap-coadă înghețat al
+#    experimentului 2 poate eșua la comparația textuală a căilor (audit, M6); se rulează atunci cu un TEMP canonic:
+#    $env:TEMP = "$PWD\tmp"; $env:TMP = $env:TEMP; New-Item -ItemType Directory -Force $env:TEMP
 python -m unittest discover -s scripts -p "test_*.py"
 python -m unittest discover -s experiment-2\scripts -p "test_*.py"
 python -m unittest discover -s experiment-3\scripts -p "test_*.py"

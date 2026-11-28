@@ -9,6 +9,7 @@ Toate evaluarile se recalculeaza din raspunsurile brute, cu oracolul inghetat (e
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -31,8 +32,9 @@ SUFIXE = C.SUFIXE
 TIPURI_CONTINUT = ("corect", "valoare", "citare", "abtinere", "limita_pasi")
 TIPURI_FORMAT = ("corect", "gresit", "fara_raspuns")
 NAN = float("nan")
-# Copiere literala a unui exemplu din sufix: numele generic „fisier.txt” sau substituentul „Ln” (lectia din exp. 2).
-COPIERE = re.compile(r"fisier\.txt|:Ln\b|<valoare>", re.IGNORECASE)
+# Copiere literala a unui exemplu din sufix (lectia din exp. 2): raspunsul contine exact, cu aceleasi majuscule,
+# unul dintre subsirurile „fisier.txt”, „:Ln” sau „<valoare>” (PROTOCOL 8.4; audit, M7).
+COPIERE = re.compile(r"fisier\.txt|:Ln|<valoare>")
 
 
 # ---------------------------------------------------------------- incarcare
@@ -106,6 +108,7 @@ def masuri(st: dict) -> dict:
         "dC": pc["S1"] - pc["S2"],                   # secundara confirmatorie
         "dP": p["S1"] - p["S2"],                     # descriptive
         "dO_cu_raspuns": Oc["S1"] - Oc["S2"],
+        "O_cu_raspuns_S1": Oc["S1"], "O_cu_raspuns_S2": Oc["S2"],
         "O_S1": O["S1"], "O_S2": O["S2"], "pc_S1": pc["S1"], "pc_S2": pc["S2"], "p_S1": p["S1"], "p_S2": p["S2"],
     }
 
@@ -152,20 +155,7 @@ def verdict_diferenta(masura: str, valoare: float, b: dict, iteratii: int = ITER
     Al doilea element: ce ar fi produs fiecare dintre celelalte verdicte."""
     poz, neg, ech = ETICHETE[masura]
     lo, hi = b["ic"]
-    if b["nedefinite"] or lo != lo or hi != hi or valoare != valoare:
-        return (f"neconcludent ({masura} nedefinit in {b['nedefinite']} din {iteratii} extrageri bootstrap)",
-                f"Un IC definit pentru {masura} cere ca, in fiecare extragere bootstrap, ambele sufixe sa aiba "
-                f"observatii; aici {b['nedefinite']} extrageri au avut un sufix fara observatii.")
     P = PRAG_PP
-    if lo > -P and hi < P:
-        semn = " (IC exclude 0: diferenta reala, dar sub pragul practic)" if lo > 0 or hi < 0 else ""
-        v, cheie = ech + semn, "ech"
-    elif lo > 0:
-        v, cheie = poz, "poz"
-    elif hi < 0:
-        v, cheie = neg, "neg"
-    else:
-        v, cheie = "neconcludent", "nec"
     conditii = {
         "ech": f"'{ech}' ar fi cerut IC complet in (-{P:.0f}, +{P:.0f}), adica limita inferioara > -{P:.0f} si "
                f"limita superioara < +{P:.0f}",
@@ -175,6 +165,21 @@ def verdict_diferenta(masura: str, valoare: float, b: dict, iteratii: int = ITER
                f"limita inferioara <= -{P:.0f}",
         "nec": f"'neconcludent' ar fi cerut un IC care contine 0 si iese din (-{P:.0f}, +{P:.0f})",
     }
+    if b["nedefinite"] or lo != lo or hi != hi or valoare != valoare:
+        # Audit, M4: si in acest caz se dau conditiile celorlalte trei verdicte.
+        return (f"neconcludent ({masura} nedefinit in {b['nedefinite']} din {iteratii} extrageri bootstrap)",
+                f"IC observat nedefinit: {b['nedefinite']} extrageri bootstrap au avut un sufix fara observatii, "
+                f"iar un IC definit cere observatii la ambele sufixe in fiecare extragere. Cu un IC definit: "
+                + "; ".join(t for k, t in conditii.items() if k != "nec") + ".")
+    if lo > -P and hi < P:
+        semn = " (IC exclude 0: diferenta reala, dar sub pragul practic)" if lo > 0 or hi < 0 else ""
+        v, cheie = ech + semn, "ech"
+    elif lo > 0:
+        v, cheie = poz, "poz"
+    elif hi < 0:
+        v, cheie = neg, "neg"
+    else:
+        v, cheie = "neconcludent", "nec"
     opus = (f"Regula, in ordine: (1) practic fara efect, (2) limita inferioara > 0, (3) limita superioara < 0, "
             f"(4) altfel neconcludent. IC observat [{lo:+.1f}, {hi:+.1f}] -> '{v}'. "
             + "; ".join(t for k, t in conditii.items() if k != cheie) + ".")
@@ -315,6 +320,9 @@ def rezumat_din(rez: dict) -> str:
               "## Descriptive (fara verdict)", ""]
     for k in ("dP", "dO_cu_raspuns", "O_S1", "O_S2", "pc_S1", "pc_S2", "p_S1", "p_S2"):
         linii.append(f"- {k} = {fmt(m[k])}, IC95 [{fmt(ic[k][0])}, {fmt(ic[k][1])}]")
+    for x in SUFIXE:      # audit, M3: ambele rate conditionate, cu numitorii
+        linii.append(f"- omisiunea intre rularile cu raspuns, {x}: {t[x]['omis']}/{t[x]['cu_raspuns']} = "
+                     f"{fmt(m[f'O_cu_raspuns_{x}'])}%")
     p = rez["perechi"]
     linii += ["", f"Perechi (sarcina, repetitie) cu ambele rulari valide: {p['perechi']}; omisiune la ambele "
                   f"{p['ambele']}, doar la S1 {p['doar_S1']}, doar la S2 {p['doar_S2']}, la niciunul {p['niciuna']}.",
@@ -330,8 +338,8 @@ def rezumat_din(rez: dict) -> str:
     return "\n".join(linii)
 
 
-def text_raspunsuri(obs: list[dict], inreg: list[dict]) -> str:
-    return "\n".join(["# Raspunsurile rularii principale (pentru citirea manuala)", "",
+def text_raspunsuri(obs: list[dict], inreg: list[dict], partial: bool = False) -> str:
+    return "\n".join([f"# Raspunsurile rularii principale{' (PARTIAL)' if partial else ''} (pentru citirea manuala)", "",
                       "Ordonate pe sarcina, repetitie si sufix, ca perechile S1/S2 sa stea alaturi.", ""]
                      + tabel_raspunsuri(obs, inreg)) + "\n"
 
@@ -349,47 +357,62 @@ def verificari_inainte_de_analiza() -> list[str]:
     return probleme
 
 
+def jurnal_analizat() -> dict:
+    date = verifica3.cale_rulari("principal").read_bytes()
+    return {"sha256": hashlib.sha256(date).hexdigest(), "octeti": len(date)}
+
+
 def principal(partial: bool, iteratii: int = ITERATII) -> int:
+    """Audit, B3: rezervarea exclusiva se ia INAINTE de alegerea intre calcul, refacere si refuz; existenta
+    rezultatului se verifica sub rezervare; se elibereaza doar rezervarea acestei executii. Daca executia este
+    intrerupta (exceptie), rezervarea ramane si semnaleaza intreruperea."""
     out_dir = BASE / "rezultate"
-    out_json, out_md, out_rasp = out_dir / "rezultate.json", out_dir / "rezumat.md", out_dir / "raspunsuri.md"
+    out_dir.mkdir(exist_ok=True)
     blocare = out_dir / ".analiza.lock"
+    jeton = verifica3.rezerva(blocare)
+    if jeton is None:
+        print("OPRIT: o analiza este in curs sau a fost intrerupta (experiment-3/rezultate/.analiza.lock exista). "
+              "Daca nu ruleaza alt proces, analiza a fost intrerupta: sterge manual fisierul .lock, consemneaza "
+              "intreruperea in raport si porneste din nou.")
+        return 2
+    rc = _principal_sub_rezervare(partial, iteratii, out_dir)     # o exceptie lasa rezervarea pe loc
+    verifica3.elibereaza(blocare, jeton)
+    return rc
+
+
+def _principal_sub_rezervare(partial: bool, iteratii: int, out_dir: Path) -> int:
+    out_json, out_md, out_rasp = out_dir / "rezultate.json", out_dir / "rezumat.md", out_dir / "raspunsuri.md"
     probleme = verificari_inainte_de_analiza()
     if probleme:
         print("OPRIT: verificarile dinaintea analizei nu au trecut:\n  " + "\n  ".join(probleme))
         return 2
     if out_json.exists():
-        # Analiza a fost deja publicata: se refac doar documentele lipsa, fara bootstrap.
+        # Analiza a fost deja publicata: se refac doar documentele lipsa, fara bootstrap, si doar din ACELASI
+        # jurnal pe care l-a analizat analiza publicata (audit, I2).
         lipsa = [p for p in (out_md, out_rasp) if not p.exists()]
         if not lipsa:
             print("OPRIT: analiza principala a fost deja rulata (experiment-3/rezultate/rezultate.json exista). "
                   "Se ruleaza o singura data.")
             return 2
         rez = json.loads(out_json.read_text(encoding="utf-8"))
+        if rez.get("jurnal_analizat") != jurnal_analizat():
+            print("OPRIT: jurnalul principal difera de cel analizat in rezultate.json; documentele nu se refac "
+                  "dintr-un alt instantaneu.")
+            return 2
         if out_md in lipsa:
             scrie_atomic(out_md, rezumat_din(rez))
         if out_rasp in lipsa:
             obs_r, inreg_r = incarca("principal")
-            scrie_atomic(out_rasp, text_raspunsuri(obs_r, inreg_r))
+            scrie_atomic(out_rasp, text_raspunsuri(obs_r, inreg_r, rez["partial"]))
         print("Refacut din rezultate.json si din jurnalul validat (analiza nu a fost repetata): "
               + ", ".join(p.name for p in lipsa))
-        if blocare.exists():
-            blocare.unlink()
         return 0
     numar = verifica3.integritate("principal")[2]
     incomplet = numar["neinceputa"] + numar["de_reluat"]
     if incomplet and not partial:
         print(f"OPRIT: planul nu este complet ({numar}). Foloseste --partial doar daca opresti experimentul inainte de final.")
         return 2
-    out_dir.mkdir(exist_ok=True)
-    try:
-        fd = os.open(blocare, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-    except FileExistsError:
-        print("OPRIT: o analiza a fost deja pornita (experiment-3/rezultate/.analiza.lock exista) si nu a publicat "
-              "rezultate.json. Daca nu ruleaza alt proces, analiza a fost intrerupta: sterge manual fisierul .lock, "
-              "consemneaza intreruperea in raport si porneste din nou.")
-        return 2
-    with os.fdopen(fd, "w", encoding="utf-8") as f:
-        f.write(f"pid {os.getpid()}\n")
+    instantaneu = jurnal_analizat()
     obs, inreg = incarca("principal")
     ag = agrega_pe_sarcina(obs, sarcini_plan("principal"))
     st = statistici(ag, sorted(ag))
@@ -404,6 +427,7 @@ def principal(partial: bool, iteratii: int = ITERATII) -> int:
     total = sum(numar.values())
     rezultat = {
         "partial": bool(incomplet), "stare_plan": numar,
+        "jurnal_analizat": instantaneu,
         "invalide_definitiv_procent": round(100.0 * numar["invalida_definitiv"] / total, 2),
         "afectat_de_infrastructura": numar["invalida_definitiv"] / total > 0.05,
         "excluse_pe_sufix": excluse("principal"),
@@ -422,20 +446,54 @@ def principal(partial: bool, iteratii: int = ITERATII) -> int:
                       "unitate_reesantionare": "sarcina"},
     }
     scrie_atomic(out_json, json.dumps(rezultat, ensure_ascii=False, indent=1, allow_nan=False) + "\n")
-    scrie_atomic(out_rasp, text_raspunsuri(obs, inreg))
+    scrie_atomic(out_rasp, text_raspunsuri(obs, inreg, rezultat["partial"]))
     text = rezumat_din(rezultat)
     scrie_atomic(out_md, text)
-    blocare.unlink()
     print(text)
     return 0
 
 
 # ---------------------------------------------------------------- pilot
 
+def stare_pilot() -> tuple[list[str], bool, list[dict]]:
+    """Audit, B1. Intoarce (probleme care opresc raportul, plan complet?, invalide definitive).
+    Opresc raportul: dependentele modificate, nicio sesiune inchisa, jurnalul diferit de ultimul punct de control,
+    problemele de integritate (inclusiv o evaluare refacuta diferit de cea consemnata)."""
+    probleme = verifica3.verifica_dependente()
+    if probleme:
+        return probleme, False, []
+    if verifica3.ultimul_checkpoint("pilot") is None:
+        return ["nu exista nicio sesiune de pilot inchisa"], False, []
+    probleme = verifica3.verifica_checkpoint("pilot", exact=True)
+    ok, p_int, numar = verifica3.integritate("pilot")
+    probleme += [] if ok else p_int
+    if probleme:
+        return probleme, False, []
+    complet = numar["neinceputa"] + numar["de_reluat"] == 0
+    st = verifica3.stare_plan("pilot")
+    ultimele: dict[str, dict] = {}
+    for r in verifica3.citeste_rulari(verifica3.cale_rulari("pilot")):
+        ultimele[r["id_rulare"]] = r
+    invalide = [{"id": rid, "motiv": ultimele[rid]["motiv"]} for rid, v in sorted(st.items()) if v == "invalida_definitiv"]
+    return [], complet, invalide
+
+
 def pilot() -> int:
+    """Cod de iesire: 0 = raportul final al pilotului; 1 = raport INCOMPLET (plan neincheiat); 2 = refuzat."""
+    probleme, complet, invalide = stare_pilot()
+    if probleme:
+        print("OPRIT: raportul pilotului nu se poate scrie:\n  " + "\n  ".join(probleme))
+        return 2
     obs, inreg = incarca("pilot")
-    linii = ["# Pilot (nu intra in analiza)", "",
-             "## Tipuri de esec pe sufix (PROTOCOL 4.4, 10.1)", ""] + tabel_tipuri(tipuri_esec(obs))
+    titlu = "# Pilot (nu intra in analiza)" if complet else \
+        "# Pilot INCOMPLET (nu este raportul final al pilotului; nu intra in analiza)"
+    linii = [titlu, ""]
+    if not complet:
+        linii += ["**Planul pilotului nu este incheiat**: exista pozitii neincepute sau rulari invalide de reluat. "
+                  "Decizia de corectura se ia doar pe raportul final.", ""]
+    linii += ["## Rulari invalide definitiv (excluse)", ""]
+    linii += [f"- {x['id']}: {x['motiv']}" for x in invalide] or ["- niciuna"]
+    linii += ["", "## Tipuri de esec pe sufix (PROTOCOL 4.4, 10.1)", ""] + tabel_tipuri(tipuri_esec(obs))
     ag = agrega_pe_sarcina(obs, sarcini_plan("pilot"))
     st = statistici(ag, sorted(ag))
     linii += ["", "| Sufix | rulari valide | omisiuni | reusite pe continut | reusite |", "|---|---|---|---|---|"]
@@ -452,7 +510,7 @@ def pilot() -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "pilot.md").write_text("\n".join(linii) + "\n", encoding="utf-8", newline="\n")
     print("\n".join(linii))
-    return 0
+    return 0 if complet else 1
 
 
 def main() -> int:

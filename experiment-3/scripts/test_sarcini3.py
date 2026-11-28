@@ -71,6 +71,41 @@ class TestSufixe(unittest.TestCase):
             C.sarcini = orig
 
 
+class TestMesajeBucla(unittest.TestCase):
+    def test_I4_aceleasi_mesaje_ale_buclei_la_ambele_sufixe(self):
+        """Audit, I4: in afara sufixului, mesajele buclei H0 (rezultatele instrumentelor, respingerea citarii,
+        erorile) depind doar de actiunile modelului: aceeasi secventa de actiuni da aceleasi mesaje la S1 si S2."""
+        S = C.sarcini()
+        sid = "C01"
+        fis = S["S2"][sid]["fisiere"]
+        secventa = ['{"action":"list_files","file":"","answer":""}',
+                    '{"action":"read_file","file":"%s","answer":""}' % fis[0],
+                    '{"action":"read_file","file":"inexistent.txt","answer":""}',
+                    'nu este json',
+                    '{"action":"finish","file":"","answer":"RASPUNS: 1 [alt.txt:L1]"}',
+                    '{"action":"finish","file":"","answer":"RASPUNS: 1 [%s:L1]"}' % fis[0]]
+        vazute = {}
+        for x in C.SUFIXE:
+            q = verifica3.intrebare(x, sid, S)
+            mesaje = []
+
+            def apel(messages, model_id, seed, schema):
+                mesaje.append([dict(m) for m in messages])
+                return {"continut": secventa[len(mesaje) - 1], "tokeni_prompt": 1, "tokeni_completare": 1}
+
+            rez = agent3.ruleaza_sarcina(q, C.folder_sarcina(sid), C.MODEL_ID, 10_000, apel=apel)
+            self.assertIsNotNone(rez["h0"]["raspuns"])
+            # mesajele vazute la ultimul apel, cu intrebarea inlocuita
+            vazute[x] = [m if i != 1 else {"role": "user", "content": "<intrebare>"} for i, m in enumerate(mesaje[-1])]
+            self.assertEqual(mesaje[-1][1]["content"], q)
+        self.assertEqual(vazute["S1"], vazute["S2"])
+        texte = " ".join(m["content"] for m in vazute["S1"] if m["role"] == "user")
+        self.assertIn("REZULTAT INSTRUMENT", texte)
+        self.assertIn("Raspuns respins", texte)
+        self.assertIn("Eroare de format", texte)
+        self.assertIn("Instrumentul a refuzat", texte)
+
+
 class TestPlan(unittest.TestCase):
     def setUp(self):
         self.planuri = {f: json.loads(verifica3.cale_plan(f).read_text(encoding="utf-8")) for f in C.FAZE}
@@ -100,6 +135,25 @@ class TestPlan(unittest.TestCase):
             self.assertEqual(ordine.count("S1"), 25)
             self.assertNotEqual(ordine[:25], ["S1"] * 25)
             self.assertNotEqual(ordine[:25], ["S2"] * 25)
+
+    def test_M2_coliziune_fortata_si_detectata(self):
+        orig = plan3._seed
+        try:
+            ocupat = orig("principal", "C01", 1, 0)
+            # k = 0 ocupat -> se alege primul k liber (1)
+            self.assertEqual(plan3.seed_rulare("principal", "C01", 1, {ocupat}), orig("principal", "C01", 1, 1))
+        finally:
+            plan3._seed = orig
+        p = json.loads(json.dumps(self.planuri))
+        b = p["principal"]["blocuri"][0]["rulari"]
+        alt = next(r for r in b if r["sarcina"] != b[0]["sarcina"])
+        for r in b:                                  # doua chei distincte cu acelasi seed
+            if r["sarcina"] == alt["sarcina"]:
+                r["seed"] = b[0]["seed"]
+        self.assertTrue(any("doua chei" in x for x in plan3.verifica_seeduri(p)))
+        p = json.loads(json.dumps(self.planuri))
+        p["pilot"]["blocuri"][0]["rulari"].pop()      # un sufix lipsa la o cheie
+        self.assertTrue(any("sufixe" in x for x in plan3.verifica_seeduri(p)))
 
     def test_seeduri_pereche_si_noi(self):
         self.assertEqual(plan3.verifica_seeduri(self.planuri), [])

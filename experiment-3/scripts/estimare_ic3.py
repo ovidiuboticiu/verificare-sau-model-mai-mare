@@ -7,7 +7,10 @@ Doua tipuri de estimari:
 1. „observat”: bootstrap pe sarcini direct pe datele celor doua experimente, perechi pe sarcina (ca si cum ar fi
    fost rulate in acelasi experiment; nu au fost: s-au schimbat si seed-urile, si ziua);
 2. simulari: pentru fiecare sarcina, rata ei (k + 0,5) / (n + 1), atenuata spre mijloc ca sa nu presupunem ca o
-   sarcina omite mereu sau niciodata; se genereaza 25 x 3 rulari pe sufix, se calculeaza IC bootstrap si verdictul.
+   sarcina omite mereu sau niciodata; se genereaza 25 x 3 rulari pe sufix, se calculeaza IC bootstrap
+   (1.000 de extrageri pe set simulat; analiza principala foloseste 10.000) si verdictul. 300 de seturi pe scenariu.
+   Scenariile A-C presupun ca S1 si S2 sunt independente in interiorul sarcinii; scenariul D este cazul-limita opus
+   (perechi perfect concordante). Frecventele sunt conditionate de scenariu, nu calibrari generale.
 """
 from __future__ import annotations
 
@@ -61,17 +64,27 @@ def verdict(lo: float, hi: float) -> str:
     return "neconcludent"
 
 
-def simuleaza(rng: random.Random, r1: list[float], r2: list[float]) -> tuple[list[float], dict[str, int]]:
+def simuleaza(rng: random.Random, r1: list[float], r2: list[float], concordant: bool = False
+              ) -> tuple[list[float], dict[str, int]]:
+    """Fara `concordant`: S1 si S2 sunt simulate INDEPENDENT in interiorul sarcinii (presupunere declarata; datele
+    istorice nu permit estimarea dependentei dintre raspunsurile pereche). Cu `concordant` (doar pentru r1 == r2):
+    perechile sunt perfect concordante (acelasi rezultat la S1 si S2), cazul-limita opus."""
     rez, vd = [], {}
     for _ in range(SIMULARI):
         a = [[int(rng.random() < p) for _ in range(3)] for p in r1]
-        b = [[int(rng.random() < p) for _ in range(3)] for p in r2]
+        b = [list(x) for x in a] if concordant else [[int(rng.random() < p) for _ in range(3)] for p in r2]
         d, lo, hi = ci(rng, a, b, ITERATII_SIM)
         rez.append((d, lo, hi))
         v = verdict(lo, hi)
         vd[v] = vd.get(v, 0) + 1
-    med = [sorted(x[i] for x in rez)[len(rez) // 2] for i in range(3)]
-    return med, vd
+    return [mediana([x[i] for x in rez]) for i in range(3)], vd
+
+
+def mediana(v: list[float]) -> float:
+    """Mediana conventionala: media celor doua valori centrale la un numar par de valori (audit, M1)."""
+    v = sorted(v)
+    n = len(v)
+    return v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2
 
 
 def main() -> None:
@@ -89,11 +102,12 @@ def main() -> None:
         print(f"  observat, pereche pe sarcina: {d:+.1f} pp, IC95 [{lo:+.1f}; {hi:+.1f}] -> {verdict(lo, hi)}")
         r1 = [(sum(x) + 0.5) / (len(x) + 1) for x in a]
         r2 = [(sum(x) + 0.5) / (len(x) + 1) for x in b]
-        scenarii = [("efect ca intre experimente (S1 = exp. 1, S2 = exp. 2)", r1, r2),
-                    ("fara efect, ratele exp. 2 la ambele sufixe", r2, r2),
-                    ("fara efect, ratele exp. 1 la ambele sufixe", r1, r1)]
-        for titlu, x, y in scenarii:
-            med, vd = simuleaza(rng, x, y)
+        scenarii = [("A. efect ca intre experimente (S1 = exp. 1, S2 = exp. 2), perechi independente", r1, r2, False),
+                    ("B. fara efect, ratele exp. 2 la ambele sufixe, perechi independente", r2, r2, False),
+                    ("C. fara efect, ratele exp. 1 la ambele sufixe, perechi independente", r1, r1, False),
+                    ("D. fara efect, ratele exp. 2 la ambele sufixe, perechi perfect concordante", r2, r2, True)]
+        for titlu, x, y, conc in scenarii:
+            med, vd = simuleaza(rng, x, y, conc)
             semi = (med[2] - med[1]) / 2
             print(f"  simulat, {titlu}: D median {med[0]:+.1f}, IC median [{med[1]:+.1f}; {med[2]:+.1f}] "
                   f"(semi-latime ~{semi:.0f} pp); verdicte din {SIMULARI}: "

@@ -7,8 +7,13 @@ Sesiunea se poate opri oricand cu Ctrl+C; rularea in curs se pierde si se reface
 La final de sesiune se verifica integritatea si se scrie o linie in experiment-3/data/sesiuni.jsonl.
 
 Cod de iesire: 0 = sesiune incheiata normal; 1 = probleme de integritate; 2 = oprit inainte de pornire (experimentele
-1 sau 2 modificate, versiune diferita de cea inghetata, jurnal modificat); 3 = oprita din cauza infrastructurii
-(model absent, incalzire esuata, doua rulari invalide la rand).
+1 sau 2 modificate, versiune diferita de cea inghetata, jurnal modificat, alta sesiune a aceleiasi faze in curs,
+analiza principala deja publicata); 3 = oprita din cauza infrastructurii (model absent, incalzire esuata, doua rulari
+invalide la rand).
+
+O sesiune rezerva exclusiv faza (experiment-3/data/.sesiune_<faza>.lock) inainte de a citi starea si o elibereaza
+dupa punctul de control (audit, I6). Pornirea sesiunii, cu manifestul verificat, se consemneaza in sesiuni.jsonl
+inainte de prima incercare (audit, B2).
 """
 from __future__ import annotations
 
@@ -28,7 +33,7 @@ import agent3  # noqa: E402
 import oracol2  # noqa: E402
 import verifica3  # noqa: E402
 
-SESIUNI = C.EXP3 / "data" / "sesiuni.jsonl"
+SESIUNI = verifica3.SESIUNI
 MAX_INVALIDE_CONSECUTIVE = 2
 
 
@@ -57,7 +62,22 @@ def ruleaza_sesiune(faza: str, max_rulari: int | None,
                     modele_disponibile: Callable[[], list[str] | None] | None = None) -> int:
     sesiune = datetime.now(timezone.utc).strftime("S%Y%m%d_%H%M%S_%f")
     print(f"=== Sesiunea {sesiune}, faza {faza} (experimentul 3) ===")
+    # 0. Rezervarea exclusiva a fazei, inainte de orice citire a starii (audit, I6).
+    cale_rez = verifica3.cale_rezervare_sesiune(faza)
+    jeton = verifica3.rezerva(cale_rez)
+    if jeton is None:
+        print(f"OPRIT: o alta sesiune a fazei {faza} este in curs (experiment-3/data/{cale_rez.name} exista). Daca nu "
+              "ruleaza alt proces, sesiunea anterioara a fost oprita brusc: sterge manual fisierul si porneste din nou "
+              "(rularile complete sunt pastrate, cea intrerupta se reface).")
+        return 2
+    try:
+        return _sesiune(sesiune, faza, max_rulari, apel, intrare, verifica_hash, modele_disponibile)
+    finally:
+        verifica3.elibereaza(cale_rez, jeton)
 
+
+def _sesiune(sesiune: str, faza: str, max_rulari: int | None, apel: Callable, intrare: Callable[[str], str],
+             verifica_hash: bool, modele_disponibile: Callable[[], list[str] | None] | None) -> int:
     # 1. Experimentele 1 si 2 (cod, sarcini, sufixe) sunt intotdeauna verificate: orice diferenta opreste orice faza.
     p0 = verifica3.verifica_dependente()
     if p0:
@@ -71,6 +91,11 @@ def ruleaza_sesiune(faza: str, max_rulari: int | None,
             return 2
         print(f"Atentie ({faza}): experimentul 3 nu este inca inghetat:\n  " + "\n  ".join(probleme_hash))
     if faza == "principal":
+        # Audit, I2: dupa publicarea analizei principale (inclusiv partiale), faza nu mai continua.
+        if (C.EXP3 / "rezultate" / "rezultate.json").exists():
+            print("OPRIT: analiza principala a fost deja publicata (experiment-3/rezultate/rezultate.json); "
+                  "rularea principala nu mai continua.")
+            return 2
         probleme_m = verifica3.verifica_manifest_sesiuni("principal")
         if probleme_m:
             print("OPRIT: manifestul SHA256SUMS s-a schimbat fata de sesiunile anterioare:\n  " + "\n  ".join(probleme_m))
@@ -102,12 +127,16 @@ def ruleaza_sesiune(faza: str, max_rulari: int | None,
 
     plan = json.loads(verifica3.cale_plan(faza).read_text(encoding="utf-8"))
     S = C.sarcini()
+    # Audit, B2: pornirea, cu manifestul verificat mai sus, se consemneaza inainte de prima incercare.
+    manifest_pornire = verifica3.sha_manifest()
+    start = acum()
+    adauga_linie(SESIUNI, {"tip": "start", "sesiune": sesiune, "faza": faza, "start_utc": start,
+                           "sha256_manifest": manifest_pornire})
     efectuate = 0
     invalide_consecutive = 0
     bloc_pregatit = None
     oprire = None
     oprire_infrastructura = False
-    start = acum()
 
     try:
         for bloc in plan["blocuri"]:
@@ -143,10 +172,10 @@ def ruleaza_sesiune(faza: str, max_rulari: int | None,
                         raise StopIteration
                     bloc_pregatit = bloc["bloc"]
                 q = verifica3.intrebare(r["sufix"], r["sarcina"], S)
+                q_sha = hashlib.sha256(q.encode("utf-8")).hexdigest()     # audit, I5: inainte de trimitere
                 ora = acum()
                 try:
                     rez = agent3.ruleaza_sarcina(q, C.folder_sarcina(r["sarcina"]), bloc["model_id"], r["seed"], apel=apel)
-                    rez["intrebare_sha256"] = hashlib.sha256(q.encode("utf-8")).hexdigest()
                     stare_r, motiv = "VALIDA", None
                     ev = oracol2.evalueaza(verifica3.sarcina_scorare(r["sarcina"], S), rez["h0"]["raspuns"])
                     invalide_consecutive = 0
@@ -156,7 +185,8 @@ def ruleaza_sesiune(faza: str, max_rulari: int | None,
                 adauga_linie(fisier_rulari, {
                     "id_rulare": r["id"], "faza": faza, "bloc": bloc["bloc"], "model": bloc["model"],
                     "model_id": bloc["model_id"], "sarcina": r["sarcina"], "sufix": r["sufix"],
-                    "repetitie": bloc["repetitie"], "seed": r["seed"], "incercare": incercare, "stare": stare_r,
+                    "repetitie": bloc["repetitie"], "seed": r["seed"], "intrebare_sha256": q_sha,
+                    "incercare": incercare, "stare": stare_r,
                     "motiv": motiv, "sesiune": sesiune, "ora_utc": ora, "rezultat": rez, "evaluare": ev})
                 efectuate += 1
                 if stare_r == "VALIDA":
@@ -178,12 +208,23 @@ def ruleaza_sesiune(faza: str, max_rulari: int | None,
     if reparat_final:
         print(f"Atentie: {reparat_final}")
     ok, probleme, numar = verifica3.integritate(faza)
+    # Audit, B2: manifestul se verifica din nou la inchidere; o schimbare in timpul sesiunii este o problema.
+    manifest_inchidere = verifica3.sha_manifest()
+    if manifest_inchidere != manifest_pornire:
+        ok = False
+        probleme = probleme + ["manifestul SHA256SUMS s-a schimbat in timpul sesiunii"]
+    if faza == "principal" and verifica_hash:
+        p_fin = verifica3.verifica_sums()
+        if p_fin:
+            ok = False
+            probleme = probleme + [f"la inchidere: {x}" for x in p_fin]
     date = fisier_rulari.read_bytes() if fisier_rulari.exists() else b""
-    adauga_linie(SESIUNI, {"sesiune": sesiune, "faza": faza, "start_utc": start, "sfarsit_utc": acum(),
-                           "rulari_efectuate": efectuate, "oprire": oprire, "integritate_ok": ok,
-                           "probleme": probleme, "stare": numar, "reparat": reparat, "reparat_final": reparat_final,
-                           "sha256_rulari": hashlib.sha256(date).hexdigest(), "octeti_rulari": len(date),
-                           "sha256_manifest": verifica3.sha_manifest(), "mediu": mediu})
+    adauga_linie(SESIUNI, {"tip": "sfarsit", "sesiune": sesiune, "faza": faza, "start_utc": start,
+                           "sfarsit_utc": acum(), "rulari_efectuate": efectuate, "oprire": oprire,
+                           "integritate_ok": ok, "probleme": probleme, "stare": numar, "reparat": reparat,
+                           "reparat_final": reparat_final, "sha256_rulari": hashlib.sha256(date).hexdigest(),
+                           "octeti_rulari": len(date), "sha256_manifest": manifest_pornire,
+                           "sha256_manifest_la_inchidere": manifest_inchidere, "mediu": mediu})
     print(f"\nSesiune incheiata: {efectuate} rulari. Motiv oprire: {oprire or 'planul este complet'}")
     print(f"Stare: {numar}")
     print("INTEGRITATE OK" if ok else "PROBLEME DE INTEGRITATE:\n  " + "\n  ".join(probleme))
