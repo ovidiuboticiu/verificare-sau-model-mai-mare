@@ -141,6 +141,10 @@ Rularea cu modelul folosește aceleași comenzi ca în protocoale, cu `python3` 
 - **Analizele se reproduc exact.** Din datele brute publicate, fiecare analiză dă aceleași cifre și aceleași intervale (bootstrap cu seed fix), pe orice sistem. Analizele refuză să ruleze a doua oară peste rezultatele publicate; pentru o verificare independentă, într-o copie a repo-ului se șterg `rezultate.json`, `rezumat.md` și (la experimentele 2 și 3) `raspunsuri.md` din folderul de rezultate al experimentului, apoi se rulează scriptul de analiză. Pe Linux, cele trei analize au refăcut fișiere identice octet cu octet.
 - **Rulările cu modelul nu se reproduc identic.** Pe alt sistem de operare, alt runtime llama.cpp sau alt procesor, mici diferențe numerice pot schimba textul generat, chiar cu aceleași seed-uri. O rulare nouă este deci o **replicare** a experimentului într-un mediu diferit, nu o reproducere identică, iar diferențele de mediu se raportează.
 
+## Licență
+
+Rapoartele, protocoalele, documentația, sarcinile și datele sunt publicate sub **CC BY 4.0**, iar codul Python din `scripts/`, `experiment-2/scripts/` și `experiment-3/scripts/` sub **MIT**. Detaliile sunt în [LICENSES.md](LICENSES.md).
+
 ## Autor și mod de lucru
 
 Ovidiu Boticiu, cercetător independent. Cercetarea este **realizată cu AI, nu de AI**: întrebările, deciziile, aprobarea corecturilor, rularea și interpretarea rezultatelor aparțin autorului. Claude (Anthropic) a construit protocoalele, codul, analizele și rapoartele, la cererea și sub controlul autorului. Auditul unic dinaintea fiecărui experiment a fost făcut de Codex (OpenAI), un instrument AI distinct; nu este o evaluare inter pares umană.
