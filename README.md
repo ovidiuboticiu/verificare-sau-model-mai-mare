@@ -147,6 +147,6 @@ Rapoartele, protocoalele, documentația, sarcinile și datele sunt publicate sub
 
 ## Autor și mod de lucru
 
-Ovidiu Boticiu, cercetător independent. Cercetarea este **realizată cu AI, nu de AI**: întrebările, deciziile, aprobarea corecturilor, rularea și interpretarea rezultatelor aparțin autorului. Claude (Anthropic) a construit protocoalele, codul, analizele și rapoartele, la cererea și sub controlul autorului. Auditul unic dinaintea fiecărui experiment a fost făcut de Codex (OpenAI), un instrument AI distinct; nu este o evaluare inter pares umană.
+Ovidiu Boticiu, România. Cercetare independentă, asistată de AI: întrebarea, designul, deciziile, aprobarea corecturilor, rularea și interpretarea rezultatelor aparțin autorului. Claude (Anthropic) a construit protocoalele, codul, analizele și rapoartele, la cererea și sub controlul autorului. Auditul unic dinaintea fiecărui experiment a fost făcut de Codex (OpenAI), un instrument AI distinct; nu este o evaluare inter pares umană.
 
 Agentul de bază (`scripts/agent_v0_1_original.py`) este o copie fidelă a agentului v0.1 al autorului, dintr-un proiect anterior. Este inclus integral, ca experimentele să poată fi reproduse doar din acest repo.
