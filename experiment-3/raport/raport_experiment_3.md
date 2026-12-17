@@ -236,7 +236,7 @@ Niciuna dintre întrebările de mai jos nu a fost testată aici.
 
 Protocolul, scripturile, planurile, datele brute ale pilotului și ale rulării principale, jurnalul sesiunilor, rezultatele și tabelul tuturor răspunsurilor sunt publicate în repozitoriul `ovidiuboticiu/verificare-sau-model-mai-mare` (https://github.com/ovidiuboticiu/verificare-sau-model-mai-mare), în folderul `experiment-3`. Tagul `v3.0-inghetat` identifică protocolul, planurile și codul fixate înaintea rulării principale; datele și acest raport sunt în commiturile ulterioare ale aceluiași repozitoriu. Experimentele 1 și 2 se află în același repozitoriu, cu tagurile `v1.0-inghetat` și `v2.0-inghetat`. Estimarea dinainte a lățimii intervalelor se reproduce cu `experiment-3/scripts/estimare_ic3.py`, iar testele automate și comenzile de rulare sunt descrise în protocolul experimentului 3.
 
-Cercetarea a fost realizată cu AI, nu de AI: autorul a formulat întrebarea de cercetare, a luat deciziile privind designul și protocolul, a aprobat corecturile, a rulat experimentul, a citit manual răspunsurile și își asumă interpretarea și concluziile. Claude (Anthropic) a elaborat protocolul, codul, analiza și raportul, la cererea și sub controlul autorului. Codex (OpenAI), un instrument AI distinct, a efectuat auditul unic pre-pilot; acesta nu constituie evaluare inter pares umană. Raportul a trecut și printr-o evaluare de prepublicare făcută de ChatGPT (OpenAI), ale cărei corecturi, aprobate de autor, au atins doar textul. Qwen3 4B Instruct 2507 este modelul evaluat, iar măsurarea rezultatelor este realizată de oracolul determinist și de codul de analiză. Rezumatul în engleză este o traducere asistată de AI; textul de referință este cel în română.
+Cercetare independentă, asistată de AI: autorul a formulat întrebarea de cercetare, a luat deciziile privind designul și protocolul, a aprobat corecturile, a rulat experimentul, a citit manual răspunsurile și își asumă interpretarea și concluziile. Claude (Anthropic) a elaborat protocolul, codul, analiza și raportul, la cererea și sub controlul autorului. Codex (OpenAI), un instrument AI distinct, a efectuat auditul unic pre-pilot; acesta nu constituie evaluare inter pares umană. Raportul a trecut și printr-o evaluare de prepublicare făcută de ChatGPT (OpenAI), ale cărei corecturi, aprobate de autor, au atins doar textul. Qwen3 4B Instruct 2507 este modelul evaluat, iar măsurarea rezultatelor este realizată de oracolul determinist și de codul de analiză. Rezumatul în engleză este o traducere asistată de AI; textul de referință este cel în română.
 
 \Needspace{6\baselineskip}
 
@@ -294,3 +294,5 @@ Sarcinile marcate cu * au fost neinformative pentru omisiune (0% sau 100% omisiu
 | Q07 | 3 | 0 | 3 | 3 |
 | Q08 | 3 | 0 | 3 | 3 |
 | **Total** | **36** | **6** | **29** | **35** |
+
+*Formularea despre asistența AI a fost revizuită pe 17 decembrie 2026; conținutul științific al raportului este neschimbat.*

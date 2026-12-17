@@ -254,7 +254,7 @@ Experimentul lasă câteva întrebări pe care datele de față le ridică, dar 
 
 Protocolul, scripturile, sarcinile, planurile, datele brute ale pilotului, mini-pilotului și rulării principale, jurnalul sesiunilor, rezultatele și tabelul tuturor răspunsurilor sunt publicate în repozitoriul `ovidiuboticiu/verificare-sau-model-mai-mare` (https://github.com/ovidiuboticiu/verificare-sau-model-mai-mare), în folderul `experiment-2`; versiunea înghețată are tagul `v2.0-inghetat`. Experimentul 1 se află în același repozitoriu, la rădăcină, cu tagul `v1.0-inghetat`. Testele automate și comenzile de rulare sunt descrise în protocolul experimentului 2.
 
-Cercetarea a fost realizată cu AI, nu de AI. Întrebarea de cercetare, deciziile asupra designului și a protocolului, aprobarea corecturilor, rularea experimentului și interpretarea rezultatelor aparțin autorului. Claude (Anthropic) a asistat la redactarea protocolului, a codului, a analizei și a acestui raport, la cererea și sub controlul autorului. Codex (OpenAI) a efectuat auditul pre-execuție. Modelele testate sunt instrumente de măsurare, nu autori. Rezumatul în engleză este o traducere asistată de AI; textul de referință este cel în română.
+Cercetare independentă, asistată de AI. Întrebarea de cercetare, deciziile asupra designului și a protocolului, aprobarea corecturilor, rularea experimentului și interpretarea rezultatelor aparțin autorului. Claude (Anthropic) a asistat la redactarea protocolului, a codului, a analizei și a acestui raport, la cererea și sub controlul autorului. Codex (OpenAI) a efectuat auditul pre-execuție. Modelele testate sunt instrumente de măsurare, nu autori. Rezumatul în engleză este o traducere asistată de AI; textul de referință este cel în română.
 
 \Needspace{6\baselineskip}
 
@@ -314,3 +314,5 @@ Sarcinile marcate cu * au fost neinformative (același rezultat în toate cele 6
 | Q07* | 3 | 3 | 3 | 3 | 3 | 3 |
 | Q08 | 3 | 3 | 3 | 0 | 0 | 1 |
 | **Total** | **32** | **35** | **35** | **33** | **33** | **36** |
+
+*Formularea despre asistența AI a fost revizuită pe 17 decembrie 2026; conținutul științific al raportului este neschimbat.*
