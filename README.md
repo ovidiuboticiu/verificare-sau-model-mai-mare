@@ -1,5 +1,7 @@
 # Verificare sau model mai mare?
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25490993.svg)](https://doi.org/10.5281/zenodo.25490993)
+
 **Summary (English, AI-assisted translation; the Romanian text is authoritative).**
 Three preregistered experiments on an ordinary laptop (Ryzen 7 5825U, 32 GB RAM, no dedicated GPU), with a small local file-reading agent and 25 short tasks scored by a deterministic oracle, without AI judges.
 
@@ -140,6 +142,10 @@ Rularea cu modelul folosește aceleași comenzi ca în protocoale, cu `python3` 
 
 - **Analizele se reproduc exact.** Din datele brute publicate, fiecare analiză dă aceleași cifre și aceleași intervale (bootstrap cu seed fix), pe orice sistem. Analizele refuză să ruleze a doua oară peste rezultatele publicate; pentru o verificare independentă, într-o copie a repo-ului se șterg `rezultate.json`, `rezumat.md` și (la experimentele 2 și 3) `raspunsuri.md` din folderul de rezultate al experimentului, apoi se rulează scriptul de analiză. Pe Linux, cele trei analize au refăcut fișiere identice octet cu octet.
 - **Rulările cu modelul nu se reproduc identic.** Pe alt sistem de operare, alt runtime llama.cpp sau alt procesor, mici diferențe numerice pot schimba textul generat, chiar cu aceleași seed-uri. O rulare nouă este deci o **replicare** a experimentului într-un mediu diferit, nu o reproducere identică, iar diferențele de mediu se raportează.
+
+## Citare
+
+Seria este arhivată pe Zenodo. DOI-ul pentru toate versiunile: [10.5281/zenodo.25490993](https://doi.org/10.5281/zenodo.25490993); versiunea 1.1: [10.5281/zenodo.25490996](https://doi.org/10.5281/zenodo.25490996). Datele de citare sunt și în [CITATION.cff](CITATION.cff).
 
 ## Licență
 

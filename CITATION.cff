@@ -7,6 +7,14 @@ authors:
     given-names: "Ovidiu"
 version: "1.1"
 date-released: 2026-12-21
+doi: "10.5281/zenodo.25490993"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25490993"
+    description: "Toate versiunile seriei"
+  - type: doi
+    value: "10.5281/zenodo.25490996"
+    description: "Versiunea 1.1"
 url: "https://github.com/ovidiuboticiu/verificare-sau-model-mai-mare"
 repository-code: "https://github.com/ovidiuboticiu/verificare-sau-model-mai-mare"
 abstract: "Three preregistered experiments with a local file-reading agent on a CPU-only laptop (LM Studio), Qwen3 4B Instruct 2507 and Qwen3.5 9B, 25 synthetic Romanian tasks with deterministic scoring. Experiment 1: evidence verification versus a larger model; the larger model won, mostly because the 4B model omitted the required answer prefix. Experiment 2: a deterministic code-based format check; with a rewritten question suffix the comparison was inconclusive. Experiment 3: the question suffix alone, tested directly on the 4B model, changed prefix omission from 48% to 8% (+40.0 pp, 95% CI +16.0 to +64.0). Independent research, AI-assisted: the question, design, decisions, running and interpretation belong to the author. No human peer review."
@@ -28,6 +36,7 @@ preferred-citation:
       given-names: "Ovidiu"
   title: "Verificare sau model mai mare? Trei experimente preînregistrate cu agenți locali"
   year: 2026
+  doi: "10.5281/zenodo.25490993"
   url: "https://github.com/ovidiuboticiu/verificare-sau-model-mai-mare"
 references:
   - type: report
