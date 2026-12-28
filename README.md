@@ -2,6 +2,8 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25490993.svg)](https://doi.org/10.5281/zenodo.25490993)
 
+**Pagina experimentului:** [ovidiuboticiu.github.io/verificare-sau-model-mai-mare.html](https://ovidiuboticiu.github.io/verificare-sau-model-mai-mare.html) – rezultatul, metoda și limitele, raportul complet.
+
 **Summary (English, AI-assisted translation; the Romanian text is authoritative).**
 Three preregistered experiments on an ordinary laptop (Ryzen 7 5825U, 32 GB RAM, no dedicated GPU), with a small local file-reading agent and 25 short tasks scored by a deterministic oracle, without AI judges.
 
